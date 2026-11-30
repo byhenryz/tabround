@@ -105,3 +105,17 @@ test "R6 round and verify text workflows cover success, infeasible, tamper, labe
   assert_eq(run_round_text(conflict_csv, bad_spec_opts).exit_code, 2)
   assert_eq(run_verify_text(conflict_csv, out_csv, bad_spec_opts).exit_code, 2)
 }
+
+
+///|
+test "CLI preserves an all-zero table with four output decimal places" {
+  let input = "0,0\n0,0\n"
+  let rounds = parse_args(["round", "input.csv", "--decimals", "4", "--preserve-zero"])
+  guard rounds is Ok(Round(_, _, options)) else { fail("expected round options") }
+  let outcome = run_round_text(input, options)
+  let expected = "0.0000,0.0000\n0.0000,0.0000\n"
+  assert_eq(outcome.exit_code, 0)
+  assert_eq(outcome.stdout_text, Some(expected))
+  assert_true(outcome.stderr_text.contains("total=0.0000, l1_error=0.0000, raw_error=0"))
+  assert_eq(run_verify_text(input, expected, options).exit_code, 0)
+}

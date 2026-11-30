@@ -103,3 +103,22 @@ test "R2 verify uses original automatic margins and rejects changing zero" {
   assert_true(@model.verify_values(spec, [[0L, -2L]]) is Err(_))
   assert_true(@model.verify_values(spec, [[1L, -2L]]) is Err(_))
 }
+
+
+///|
+test "verify computes exact error when adjacent ticks straddle raw Int64 limits" {
+  let spec = @model.TableSpec::new([[-9223372036854775808L, 9223372036854775807L]])
+  // These two ticks exceed the raw Int64 endpoints if scaled back before subtracting.
+  let result = @model.verify_values(spec, [[-9223372036855L, 9223372036855L]]).unwrap()
+  assert_eq(result.total, 0L)
+  assert_eq(result.error, 448385L)
+  assert_true(@model.verify(spec, result) is Ok(_))
+}
+
+///|
+test "automatic aggregation rejects negative Int64 overflow with its source row" {
+  let spec = @model.TableSpec::new([[-9223372036854775808L, -1L]])
+  assert_true(
+    @model.validate_spec(spec) is Err(@model.InputError("raw row 0: Int64 overflow")),
+  )
+}

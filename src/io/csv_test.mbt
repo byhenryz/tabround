@@ -88,3 +88,21 @@ test "format_ticks, format_raw and format_csv preserve fixed decimals and labels
   assert_eq(parsed.labels, Some(lbl))
   assert_eq(parsed.values, [[0L, 3333L], [2501L, 1000L]])
 }
+
+
+///|
+test "UTF-8 BOM and CRLF preserve Chinese labels through CSV round-trip" {
+  let input = "\u{feff},一月,二月\r\n研发,0,1.301\r\n财务,-1.3,2.5\r\n"
+  let labels : @io.CsvLabels? = Some({ rows: ["研发", "财务"], cols: ["一月", "二月"] })
+  let table = @io.parse_input_csv(input, 2).unwrap()
+  assert_eq(table.labels, labels)
+  assert_eq(table.values, [[0L, 130100000L], [-130000000L, 250000000L]])
+
+  let rounded = [[0L, 130L], [-130L, 250L]]
+  let csv = @io.format_csv(labels, rounded, 2)
+  assert_eq(csv, ",一月,二月\n研发,0.00,1.30\n财务,-1.30,2.50\n")
+  let output = @io.parse_output_csv("\u{feff}" + csv, 2).unwrap()
+  assert_eq(output.labels, labels)
+  assert_eq(output.values, rounded)
+  assert_true(@io.parse_input_csv("\u{feff}\r\n", 2) is Err(_))
+}

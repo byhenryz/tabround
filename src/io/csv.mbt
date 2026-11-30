@@ -68,13 +68,14 @@ fn split_records(text : String) -> Array[Array[String]] raise CsvError {
     raise CsvError("csv: empty input")
   }
   let chars = text.to_array()
+  let start = if chars[0] == '\u{feff}' { 1 } else { 0 }
   let mut end = chars.length()
   if end >= 2 && chars[end - 2] == '\r' && chars[end - 1] == '\n' {
     end -= 2
   } else if end >= 1 && chars[end - 1] == '\n' {
     end -= 1
   }
-  if end == 0 {
+  if end <= start {
     raise CsvError("csv: empty input")
   }
   let records : Array[Array[String]] = []
@@ -82,7 +83,7 @@ fn split_records(text : String) -> Array[Array[String]] raise CsvError {
   let field = StringBuilder()
   let mut line = 1
   let mut line_has_chars = false
-  let mut i = 0
+  let mut i = start
   while i < end {
     let ch = chars[i]
     if ch == '"' {

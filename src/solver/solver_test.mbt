@@ -201,3 +201,75 @@ test "R4 automatic budget network reports a global cut after local checks pass" 
   )
   assert_eq(@solver.solve(spec), Err(@model.Infeasible(@model.MinCut([2], [0], 1L))))
 }
+
+
+///|
+test "single-axis tables report the specific lock conflict and tick gap" {
+  let options : @model.RoundOptions = {
+    ..@model.RoundOptions::default(),
+    locks: [{ row: 0, col: 0, value: 1L }],
+    row_totals: Some([1L]),
+    col_totals: Some([0L, 1L]),
+  }
+  let row = @model.TableSpec::new([[400000L, 600000L]], options~)
+  let col = @model.TableSpec::new([[400000L], [600000L]], options={
+    ..options,
+    row_totals: options.col_totals,
+    col_totals: options.row_totals,
+  })
+  let target : @model.Interval = { lo: 0L, hi: 0L }
+  let locked : @model.Interval = { lo: 1L, hi: 1L }
+  assert_eq(
+    @solver.solve(row),
+    Err(@model.Infeasible(@model.LocalConflict(@model.Column, 0, target, locked, 1L))),
+  )
+  assert_eq(
+    @solver.solve(col),
+    Err(@model.Infeasible(@model.LocalConflict(@model.Row, 0, target, locked, 1L))),
+  )
+}
+
+///|
+test "negative table with upper locks exposes a global residual cut" {
+  let spec = @model.TableSpec::new(
+    Array::makei(3, _ => Array::make(3, -400000L)),
+    options={
+      ..@model.RoundOptions::default(),
+      row_totals: Some([0L, 0L, -2L]),
+      col_totals: Some([-2L, 0L, 0L]),
+      locks: [
+        { row: 0, col: 1, value: 0L },
+        { row: 0, col: 2, value: 0L },
+        { row: 1, col: 1, value: 0L },
+        { row: 1, col: 2, value: 0L },
+      ],
+    },
+  )
+  assert_eq(
+    @solver.solve(spec),
+    Err(@model.Infeasible(@model.MinCut([0, 1], [0], 1L))),
+  )
+}
+
+///|
+test "automatic rounding optimizes and locks the raw Int64 endpoints" {
+  let spec = @model.TableSpec::new([[-9223372036854775808L, 9223372036854775807L]])
+  let result = @solver.solve(spec).unwrap()
+  assert_eq(result.values, [[-9223372036855L, 9223372036855L]])
+  assert_eq(result.error, 448385L)
+  let locked = {
+    ..spec,
+    options: {
+      ..spec.options,
+      locks: [
+        { row: 0, col: 0, value: -9223372036855L },
+        { row: 0, col: 1, value: 9223372036855L },
+      ],
+    },
+  }
+  let fixed = @solver.solve(locked).unwrap()
+  assert_eq(fixed.values, result.values)
+  assert_eq(fixed.total, 0L)
+  assert_eq(fixed.error, 0L)
+  assert_true(@model.verify(locked, fixed) is Ok(_))
+}
