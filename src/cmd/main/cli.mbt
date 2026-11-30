@@ -6,6 +6,7 @@ enum Command {
 }
 
 ///|
+#warnings("-deprecated_syntax")
 struct CommandOutcome {
   exit_code : Int
   stdout_text : String?
@@ -30,7 +31,7 @@ const USAGE : String =
 ///|
 fn split_commas(text : String) -> Array[String] {
   let parts : Array[String] = []
-  let cur = StringBuilder::new()
+  let cur = StringBuilder()
   for ch in text {
     if ch == ',' {
       parts.push(cur.to_string())
@@ -117,11 +118,11 @@ fn split_flag_value(arg : String) -> (String, String?) {
   let chars = arg.to_array()
   for i, ch in chars {
     if ch == '=' {
-      let name = StringBuilder::new()
+      let name = StringBuilder()
       for k in 0..<i {
         name.write_char(chars[k])
       }
-      let value = StringBuilder::new()
+      let value = StringBuilder()
       for k in (i + 1)..<chars.length() {
         value.write_char(chars[k])
       }

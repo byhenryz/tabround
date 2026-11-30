@@ -1,10 +1,10 @@
 ///|
 test "parse_input_csv handles unlabeled, labeled, LF and CRLF" {
-  let plain = parse_input_csv("1.4,1.6\r\n1.4,1.6\r\n", 0).unwrap()
+  let plain = @io.parse_input_csv("1.4,1.6\r\n1.4,1.6\r\n", 0).unwrap()
   assert_eq(plain.labels, None)
   assert_eq(plain.values, [[1400000L, 1600000L], [1400000L, 1600000L]])
 
-  let labeled = parse_input_csv(
+  let labeled = @io.parse_input_csv(
     ",Jan,Feb\nDept A,0,33.334\nDept B,25.005,9.995\n", 2,
   ).unwrap()
   assert_eq(
@@ -14,7 +14,7 @@ test "parse_input_csv handles unlabeled, labeled, LF and CRLF" {
   assert_eq(labeled.values, [[0L, 3333400000L], [2500500000L, 999500000L]])
 
   // Without trailing newline
-  let no_eol = parse_input_csv("-1.3,+2.7", 0).unwrap()
+  let no_eol = @io.parse_input_csv("-1.3,+2.7", 0).unwrap()
   assert_eq(no_eol.values, [[-1300000L, 2700000L]])
 }
 
@@ -40,51 +40,51 @@ test "parse_input_csv rejects empty records, ragged rows, quotes, bare CR and du
       ",\"A\",B\nr1,1,2\n",
       "Dept,A,B\nr1,1,2\n",
     ] {
-    assert_true(parse_input_csv(bad, 0) is Err(_))
+    assert_true(@io.parse_input_csv(bad, 0) is Err(_))
   }
 }
 
 ///|
 test "parse_output_csv distinguishes off-grid decimals from malformed CSV" {
-  let ok = parse_output_csv(",A,B\nr1,1.00,-2.05\n", 2).unwrap()
+  let ok = @io.parse_output_csv(",A,B\nr1,1.00,-2.05\n", 2).unwrap()
   assert_eq(ok.values, [[100L, -205L]])
-  assert_true(parse_output_csv("1.5,2\n", 0) is Err(OffGrid(_)))
-  assert_true(parse_output_csv("1.005,2.00\n", 2) is Err(OffGrid(_)))
-  assert_true(parse_output_csv("1.5abc,2\n", 0) is Err(MalformedCsv(_)))
-  assert_true(parse_output_csv("1,2\n3\n", 0) is Err(MalformedCsv(_)))
+  assert_true(@io.parse_output_csv("1.5,2\n", 0) is Err(@io.OffGrid(_)))
+  assert_true(@io.parse_output_csv("1.005,2.00\n", 2) is Err(@io.OffGrid(_)))
+  assert_true(@io.parse_output_csv("1.5abc,2\n", 0) is Err(@io.MalformedCsv(_)))
+  assert_true(@io.parse_output_csv("1,2\n3\n", 0) is Err(@io.MalformedCsv(_)))
 }
 
 ///|
 test "check_labels catches missing, extra, and reordered labels" {
-  let a : CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"] }
-  let b : CsvLabels = { rows: ["r2", "r1"], cols: ["c1", "c2"] }
-  let c : CsvLabels = { rows: ["r1", "r2"], cols: ["c2", "c1"] }
-  assert_true(check_labels(None, None) is Ok(_))
-  assert_true(check_labels(Some(a), Some(a)) is Ok(_))
-  assert_true(check_labels(Some(a), None) is Err(_))
-  assert_true(check_labels(None, Some(a)) is Err(_))
-  assert_true(check_labels(Some(a), Some(b)) is Err(_))
-  assert_true(check_labels(Some(a), Some(c)) is Err(_))
+  let a : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"] }
+  let b : @io.CsvLabels = { rows: ["r2", "r1"], cols: ["c1", "c2"] }
+  let c : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c2", "c1"] }
+  assert_true(@io.check_labels(None, None) is Ok(_))
+  assert_true(@io.check_labels(Some(a), Some(a)) is Ok(_))
+  assert_true(@io.check_labels(Some(a), None) is Err(_))
+  assert_true(@io.check_labels(None, Some(a)) is Err(_))
+  assert_true(@io.check_labels(Some(a), Some(b)) is Err(_))
+  assert_true(@io.check_labels(Some(a), Some(c)) is Err(_))
 }
 
 ///|
 test "format_ticks, format_raw and format_csv preserve fixed decimals and labels" {
-  assert_eq(format_ticks(0L, 0), "0")
-  assert_eq(format_ticks(0L, 2), "0.00")
-  assert_eq(format_ticks(-5L, 2), "-0.05")
-  assert_eq(format_ticks(10000L, 2), "100.00")
-  assert_eq(format_ticks(-9223372036854775808L, 0), "-9223372036854775808")
-  assert_eq(format_ticks(-9223372036854775808L, 2), "-92233720368547758.08")
+  assert_eq(@io.format_ticks(0L, 0), "0")
+  assert_eq(@io.format_ticks(0L, 2), "0.00")
+  assert_eq(@io.format_ticks(-5L, 2), "-0.05")
+  assert_eq(@io.format_ticks(10000L, 2), "100.00")
+  assert_eq(@io.format_ticks(-9223372036854775808L, 0), "-9223372036854775808")
+  assert_eq(@io.format_ticks(-9223372036854775808L, 2), "-92233720368547758.08")
 
-  assert_eq(format_raw(2000000L, 0), "2")
-  assert_eq(format_raw(1400000L, 0), "1.4")
-  assert_eq(format_raw(500000L, 2), "0.005")
-  assert_eq(format_raw(0L, 2), "0.00")
+  assert_eq(@io.format_raw(2000000L, 0), "2")
+  assert_eq(@io.format_raw(1400000L, 0), "1.4")
+  assert_eq(@io.format_raw(500000L, 2), "0.005")
+  assert_eq(@io.format_raw(0L, 2), "0.00")
 
-  let lbl : CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"] }
-  let csv = format_csv(Some(lbl), [[0L, 3333L], [2501L, 1000L]], 2)
+  let lbl : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"] }
+  let csv = @io.format_csv(Some(lbl), [[0L, 3333L], [2501L, 1000L]], 2)
   assert_eq(csv, ",c1,c2\nr1,0.00,33.33\nr2,25.01,10.00\n")
-  let parsed = parse_output_csv(csv, 2).unwrap()
+  let parsed = @io.parse_output_csv(csv, 2).unwrap()
   assert_eq(parsed.labels, Some(lbl))
   assert_eq(parsed.values, [[0L, 3333L], [2501L, 1000L]])
 }

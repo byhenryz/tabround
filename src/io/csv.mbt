@@ -1,21 +1,25 @@
 ///|
+#warnings("-deprecated_syntax")
 pub(all) struct CsvLabels {
   rows : Array[String]
   cols : Array[String]
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) struct CsvTable {
   labels : CsvLabels?
   values : Array[Array[Int64]]
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub suberror CsvError {
   CsvError(String)
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) enum OutputParseError {
   MalformedCsv(String)
   OffGrid(String)
@@ -75,7 +79,7 @@ fn split_records(text : String) -> Array[Array[String]] raise CsvError {
   }
   let records : Array[Array[String]] = []
   let mut row : Array[String] = []
-  let field = StringBuilder::new()
+  let field = StringBuilder()
   let mut line = 1
   let mut line_has_chars = false
   let mut i = 0
@@ -150,7 +154,7 @@ fn parse_grid(text : String) -> RawGrid raise CsvError {
       raise CsvError("csv: labeled table must have at least one data row")
     }
     let col_labels : Array[String] = []
-    let seen_cols : @hashset.HashSet[String] = @hashset.HashSet([])
+    let seen_cols : @hashmap.HashMap[String, Unit] = @hashmap.HashMap([])
     for j in 1..<width {
       let label = records[0][j]
       if is_blank(label) {
@@ -159,11 +163,11 @@ fn parse_grid(text : String) -> RawGrid raise CsvError {
       if seen_cols.contains(label) {
         raise CsvError("csv: duplicate column label '\{label}'")
       }
-      seen_cols.add(label)
+      seen_cols.set(label, ())
       col_labels.push(label)
     }
     let row_labels : Array[String] = []
-    let seen_rows : @hashset.HashSet[String] = @hashset.HashSet([])
+    let seen_rows : @hashmap.HashMap[String, Unit] = @hashmap.HashMap([])
     let cells : Array[Array[String]] = []
     for i in 1..<records.length() {
       let label = records[i][0]
@@ -173,7 +177,7 @@ fn parse_grid(text : String) -> RawGrid raise CsvError {
       if seen_rows.contains(label) {
         raise CsvError("csv: duplicate row label '\{label}'")
       }
-      seen_rows.add(label)
+      seen_rows.set(label, ())
       row_labels.push(label)
       let row_cells : Array[String] = []
       for j in 1..<width {
@@ -204,6 +208,7 @@ fn parse_grid(text : String) -> RawGrid raise CsvError {
 
 ///|
 /// Parse an input CSV table into raw fixed-point units (q / 1_000_000).
+#warnings("-result_error_return")
 pub fn parse_input_csv(
   text : String,
   decimals : Int,
@@ -308,7 +313,7 @@ fn format_scaled_uint64(
     let whole = mag / scale
     let frac = mag % scale
     let raw_frac = frac.to_string()
-    let padded = StringBuilder::new()
+    let padded = StringBuilder()
     for _ in raw_frac.length()..<places {
       padded.write_char('0')
     }
@@ -318,7 +323,7 @@ fn format_scaled_uint64(
     while kept > min_places && frac_chars[kept - 1] == '0' {
       kept -= 1
     }
-    let out = StringBuilder::new()
+    let out = StringBuilder()
     if negative && mag != 0UL {
       out.write_char('-')
     }
@@ -365,7 +370,7 @@ pub fn format_csv(
   values : Array[Array[Int64]],
   decimals : Int,
 ) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   match labels {
     Some(lbl) => {
       for col in lbl.cols {
@@ -398,7 +403,7 @@ pub fn format_csv(
 
 ///|
 fn format_int_list(items : Array[Int]) -> String {
-  let out = StringBuilder::new()
+  let out = StringBuilder()
   out.write_char('[')
   for i, item in items {
     if i > 0 {

@@ -1,0 +1,62 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check-and-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install MoonBit
+        shell: bash
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://cli.moonbitlang.com/install/unix.sh | bash
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
+      - name: Check and test all backends
+        shell: bash
+        run: |
+          moon version --all
+          for target in native js wasm-gc; do
+            moon check --target "$target" --deny-warn
+            moon test --target "$target" --deny-warn
+          done
+      - name: Build Native CLI
+        run: moon build --target native --deny-warn
+      - name: Smoke-test the four CSV examples
+        shell: bash
+        run: |
+          tabround=./_build/native/debug/build/src/cmd/main/main.exe
+          smoke_dir=$(mktemp -d)
+          trap 'rm -rf -- "$smoke_dir"' EXIT
+
+          for example in conflict percent locked; do
+            flags=()
+            case "$example" in
+              conflict) flags=(--row-totals 3,3 --col-totals 3,3) ;;
+              percent) flags=(--decimals 2 --preserve-zero) ;;
+              locked) flags=(--row-totals 3,3 --col-totals 3,3 --lock 0,0,2) ;;
+            esac
+            input="examples/$example.csv"
+            output="$smoke_dir/$example.csv"
+            "$tabround" round "$input" --out "$output" "${flags[@]}"
+            "$tabround" verify "$input" "$output" "${flags[@]}"
+          done
+
+          output="$smoke_dir/infeasible.csv"
+          status=0
+          "$tabround" round examples/infeasible.csv --out "$output" \
+            --row-totals 1,1,1 --col-totals 1,1,1 \
+            --lock 0,1,0 --lock 0,2,0 --lock 1,1,0 --lock 1,2,0 \
+            2>"$smoke_dir/diagnostic" || status=$?
+          test "$status" -eq 1
+          test ! -e "$output"
+          grep -F 'reachable_rows=[0, 1], reachable_cols=[0], deficit=1' "$smoke_dir/diagnostic"

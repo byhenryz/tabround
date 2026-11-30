@@ -146,7 +146,7 @@ test "R5: 192 fixed small tables match exhaustive feasibility and exact optimum"
           }
           let spec = @model.TableSpec::new(values, options~)
           let label = "\{m}x\{n} fixture \{fixture} mode \{mode}"
-          match (exhaustive(spec), solve(spec)) {
+          match (exhaustive(spec), @solver.solve(spec)) {
             (Some(expected), Ok(actual)) => {
               feasible += 1
               assert_eq(actual.error, expected, msg=label)
@@ -185,7 +185,7 @@ test "R5: 500 fixed-seed unlocked tables have an independently verified automati
       decimals: fixture % 5,
       preserve_zero: fixture % 2 == 0,
     })
-    match solve(spec) {
+    match @solver.solve(spec) {
       Err(_) =>
         fail("unlocked automatic fixture \{fixture} unexpectedly infeasible")
       Ok(result) =>

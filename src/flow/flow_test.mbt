@@ -1,6 +1,6 @@
 ///|
 test "R1 negative costs and a reverse edge reroute the first augmentation" {
-  let g = Graph::new(6)
+  let g = @flow.Graph::new(6)
   g.add_edge(0, 1, 1L, 0L) |> ignore
   g.add_edge(0, 2, 1L, 0L) |> ignore
   let ax = g.add_edge(1, 3, 1L, -9L)
@@ -16,7 +16,7 @@ test "R1 negative costs and a reverse edge reroute the first augmentation" {
 
 ///|
 test "R4 insufficient capacity returns the source-side residual cut" {
-  let g = Graph::new(5)
+  let g = @flow.Graph::new(5)
   g.add_edge(0, 1, 1L, 0L) |> ignore
   g.add_edge(0, 2, 1L, 0L) |> ignore
   g.add_edge(1, 3, 1L, 0L) |> ignore
@@ -29,7 +29,7 @@ test "R4 insufficient capacity returns the source-side residual cut" {
 
 ///|
 test "equal distances favor the lower node index, and flow stops at its limit" {
-  let g = Graph::new(4)
+  let g = @flow.Graph::new(4)
   let via_2 = g.add_edge(0, 2, 4L, 0L)
   let via_1 = g.add_edge(0, 1, 4L, 0L)
   g.add_edge(1, 3, 4L, 0L) |> ignore

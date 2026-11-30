@@ -15,6 +15,9 @@ pub(all) struct RoundOptions {
 }
 
 ///|
+pub extend RoundOptions with Default::{default}
+
+///|
 pub impl Default for RoundOptions with fn default() {
   {
     decimals: 0,
@@ -40,6 +43,7 @@ pub fn TableSpec::new(
 }
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) struct RoundResult {
   values : Array[Array[Int64]]
   row_totals : Array[Int64]
@@ -50,18 +54,21 @@ pub(all) struct RoundResult {
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) struct Interval {
   lo : Int64
   hi : Int64
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) enum Axis {
   Row
   Column
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) enum InfeasibleDiag {
   LocalConflict(Axis, Int, Interval, Interval, Int64)
   TotalConflict(Int64, Interval, Int64)
@@ -69,12 +76,14 @@ pub(all) enum InfeasibleDiag {
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) enum TabRoundError {
   InvalidInput(String)
   Infeasible(InfeasibleDiag)
 } derive(Eq, Debug)
 
 ///|
+#warnings("-deprecated_syntax")
 pub(all) enum VerifyError {
   InvalidSpec(String)
   InvalidResult(String)
@@ -89,6 +98,7 @@ pub struct Constraints {
 }
 
 ///|
+#warnings("-result_error_return")
 pub fn validate_spec(spec : TableSpec) -> Result[Constraints, InputError] {
   Ok(validate(spec)) catch {
     error => Err(error)

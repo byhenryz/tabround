@@ -3,6 +3,7 @@
 pub const SUB_SCALE : Int64 = 1_000_000
 
 ///|
+#warnings("-deprecated_syntax")
 pub suberror InputError {
   InputError(String)
 } derive(Eq, Debug)
@@ -125,6 +126,7 @@ fn append_digit(acc : Int64, digit : Int64) -> Int64 raise InputError {
 
 ///|
 /// Parse an original value in units of one millionth of an output tick.
+#warnings("-result_error_return")
 pub fn parse_raw(text : String, decimals : Int) -> Result[Int64, InputError] {
   Ok(parse_fixed(text, decimals, 6)) catch {
     error => Err(error)
@@ -133,6 +135,7 @@ pub fn parse_raw(text : String, decimals : Int) -> Result[Int64, InputError] {
 
 ///|
 /// Parse a value that must already lie on the output grid.
+#warnings("-result_error_return")
 pub fn parse_ticks(text : String, decimals : Int) -> Result[Int64, InputError] {
   Ok(parse_fixed(text, decimals, 0)) catch {
     error => Err(error)

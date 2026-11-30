@@ -12,19 +12,19 @@ test "R1 controlled rounding reconciles columns and resolves ties deterministica
   assert_eq([nearest[0][0] + nearest[1][0], nearest[0][1] + nearest[1][1]], [
     2L, 4L,
   ])
-  let result = solve(spec).unwrap()
+  let result = @solver.solve(spec).unwrap()
   assert_eq(result.row_totals, [3L, 3L])
   assert_eq(result.col_totals, [3L, 3L])
   assert_eq(result.error, 2000000L)
   assert_true(@model.verify(spec, result) is Ok(_))
   for _ in 0..<10 {
-    assert_eq(solve(spec).unwrap(), result)
+    assert_eq(@solver.solve(spec).unwrap(), result)
   }
   let locked = {
     ..spec,
     options: { ..spec.options, locks: [{ row: 0, col: 0, value: 2L }] },
   }
-  let result = solve(locked).unwrap()
+  let result = @solver.solve(locked).unwrap()
   assert_eq(result.values, [[2L, 1L], [1L, 2L]])
   assert_eq(result.error, 1400000L)
   assert_true(@model.verify(locked, result) is Ok(_))
@@ -40,7 +40,7 @@ test "R2 percent table in automatic mode preserves zero and 100.00" {
       preserve_zero: true,
     },
   )
-  let result = solve(spec).unwrap()
+  let result = @solver.solve(spec).unwrap()
   assert_eq(result.values[0][0], 0L)
   assert_eq(result.total, 10000L)
   assert_eq(result.row_totals, [5000L, 5000L])
@@ -64,7 +64,7 @@ test "R4 exact row and column targets produce the expected minimum cut" {
     Array::makei(3, _ => Array::make(3, 400000L)),
     options=opts,
   )
-  assert_eq(solve(spec), Err(@model.Infeasible(@model.MinCut([0, 1], [0], 1L))))
+  assert_eq(@solver.solve(spec), Err(@model.Infeasible(@model.MinCut([0, 1], [0], 1L))))
 }
 
 ///|
@@ -89,7 +89,7 @@ test "R4 local conflicts identify the correct axis, range and gap" {
   let target : @model.Interval = { lo: 3L, hi: 3L }
   let possible : @model.Interval = { lo: 0L, hi: 2L }
   assert_eq(
-    solve(row),
+    @solver.solve(row),
     Err(
       @model.Infeasible(
         @model.LocalConflict(@model.Row, 0, target, possible, 1L),
@@ -97,7 +97,7 @@ test "R4 local conflicts identify the correct axis, range and gap" {
     ),
   )
   assert_eq(
-    solve(col),
+    @solver.solve(col),
     Err(
       @model.Infeasible(
         @model.LocalConflict(@model.Column, 0, target, possible, 1L),
@@ -109,8 +109,8 @@ test "R4 local conflicts identify the correct axis, range and gap" {
     options: { ..row.options, row_totals: Some([4L, 0L]) },
   }
   let unpaired = { ..row, options: { ..row.options, row_totals: None } }
-  assert_true(solve(impossible) is Err(@model.InvalidInput(_)))
-  assert_true(solve(unpaired) is Err(@model.InvalidInput(_)))
+  assert_true(@solver.solve(impossible) is Err(@model.InvalidInput(_)))
+  assert_true(@solver.solve(unpaired) is Err(@model.InvalidInput(_)))
 }
 
 ///|
@@ -131,7 +131,7 @@ test "R4 locks can exclude the original automatic total in both directions" {
       { lo: 3L, hi: 4L }
     }
     assert_eq(
-      solve(spec),
+      @solver.solve(spec),
       Err(@model.Infeasible(@model.TotalConflict(2L, allowed, 1L))),
     )
   }
@@ -143,11 +143,11 @@ test "R5 solves single axes and rounds both half ticks toward the larger value" 
     let (raw, rounded) = pair
     let single_row = @model.TableSpec::new([[0L, raw]])
     let single_col = @model.TableSpec::new([[raw], [2000000L]])
-    assert_eq(solve(single_row).unwrap().values, [[0L, rounded]])
-    assert_eq(solve(single_col).unwrap().values, [[rounded], [2L]])
+    assert_eq(@solver.solve(single_row).unwrap().values, [[0L, rounded]])
+    assert_eq(@solver.solve(single_col).unwrap().values, [[rounded], [2L]])
   }
   let spec = @model.TableSpec::new([[260000L, 260000L], [0L, 0L]])
-  let result = solve(spec).unwrap()
+  let result = @solver.solve(spec).unwrap()
   // Independent nearest rounding gives row totals [1, 0] and column totals [0, 0].
   assert_eq(result.total, 1L)
   assert_eq(result.row_totals[0] + result.row_totals[1], 1L)
@@ -161,7 +161,7 @@ test "R5 a two raw-unit cost difference is exact and verify accepts the worse ou
     row_totals: Some([1L, 1L]),
     col_totals: Some([1L, 1L]),
   })
-  let best = solve(spec).unwrap()
+  let best = @solver.solve(spec).unwrap()
   assert_eq(best.values, [[1L, 0L], [0L, 1L]])
   assert_eq(best.error, 1999999L)
   let worse = @model.verify_values(spec, [[0L, 1L], [1L, 0L]]).unwrap()
@@ -177,7 +177,7 @@ test "R4 an unrepresentable local deficit is an input error" {
     row_totals: Some([value]),
     col_totals: Some([value]),
   })
-  assert_true(solve(spec) is Err(@model.InvalidInput(_)))
+  assert_true(@solver.solve(spec) is Err(@model.InvalidInput(_)))
 }
 
 ///|
@@ -199,5 +199,5 @@ test "R4 automatic budget network reports a global cut after local checks pass" 
       ],
     },
   )
-  assert_eq(solve(spec), Err(@model.Infeasible(@model.MinCut([2], [0], 1L))))
+  assert_eq(@solver.solve(spec), Err(@model.Infeasible(@model.MinCut([2], [0], 1L))))
 }
