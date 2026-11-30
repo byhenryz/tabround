@@ -1,5 +1,6 @@
 #include <errno.h>
 #include <limits.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -114,6 +115,9 @@ int32_t tabround_write_file(moonbit_bytes_t path, moonbit_bytes_t data) {
 
 MOONBIT_FFI_EXPORT
 int32_t tabround_write_stdout(moonbit_bytes_t data) {
+#ifdef SIGPIPE
+  signal(SIGPIPE, SIG_IGN);
+#endif
   int32_t len = Moonbit_array_length(data);
   if (len > 0 && fwrite(data, 1, (size_t)len, stdout) != (size_t)len) {
     return 0;
@@ -123,6 +127,9 @@ int32_t tabround_write_stdout(moonbit_bytes_t data) {
 
 MOONBIT_FFI_EXPORT
 int32_t tabround_write_stderr(moonbit_bytes_t data) {
+#ifdef SIGPIPE
+  signal(SIGPIPE, SIG_IGN);
+#endif
   int32_t len = Moonbit_array_length(data);
   if (len > 0 && fwrite(data, 1, (size_t)len, stderr) != (size_t)len) {
     return 0;

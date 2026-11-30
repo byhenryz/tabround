@@ -432,7 +432,33 @@ def run_cli_e2e_checks(binary: Path) -> None:
         assert res.returncode == 2, f"expected exit 2 on input==output, got {res.returncode}"
         assert same_copy.read_bytes() == original_bytes, "input file was modified on same-file error"
 
-    print("CLI end-to-end suite: 9/9 scenarios passed.")
+    # Close the read end before spawning so a real write raises SIGPIPE on POSIX.
+    read_fd, write_fd = os.pipe()
+    os.close(read_fd)
+    with os.fdopen(write_fd, "wb") as closed_pipe:
+        result = subprocess.run(
+            [str(binary), "round", str(examples / "conflict.csv")],
+            stdout=closed_pipe,
+            stderr=subprocess.PIPE,
+            text=True,
+            restore_signals=True,
+            timeout=10,
+            check=False,
+        )
+        diagnostic = subprocess.run(
+            [str(binary), "round", str(examples / "conflict.csv"), "--decimals", "5"],
+            stdout=subprocess.PIPE,
+            stderr=closed_pipe,
+            restore_signals=True,
+            timeout=10,
+            check=False,
+        )
+    assert result.returncode == 2, f"broken stdout: expected exit 2, got {result.returncode}"
+    assert "failed to write to stdout" in result.stderr, result.stderr
+
+    assert diagnostic.returncode == 2, f"broken stderr: expected exit 2, got {diagnostic.returncode}"
+
+    print("CLI end-to-end suite: 11/11 scenarios passed.")
 
 
 def main() -> int:
