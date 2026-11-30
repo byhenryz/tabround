@@ -6,9 +6,10 @@
 moon check
 moon test
 moon build --target native
+moon test --target js
+moon test --target wasm-gc
+python3 scripts/oracle_ortools.py
 ```
-
-（待 M0 初始化完成后，若目录或命令有变化，第一时间更新此处。）
 
 ## 2. 架构与编码硬约束（反屎山）
 

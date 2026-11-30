@@ -48,5 +48,6 @@
 `tabround round <input.csv> [--out out.csv]` 与 `tabround verify <input.csv> <output.csv>` 共用
 `--decimals N`、`--preserve-zero`、成对的 `--row-totals` 和 `--col-totals`、可重复的 `--lock row,col,value`。
 CSV 支持纯数值、带行列标签、LF 和 CRLF；输出固定小数位且保留标签与顺序。
-诊断写到标准错误，退出码为 0（成功）、1（不可行或核验失败）、2（参数、CSV 或文件错误）。
-约束失败时不写结果，输入文件不得作为输出文件。
+`src/io` 保持 100% 纯 MoonBit（仅依赖标准库 `moonbitlang/core`），`src/cmd/main` 仅在 Native 后端使用极小 C 文件读写桩 `file_io.c`（`supported_targets = "native"`），零外部 Mooncakes 依赖。
+诊断与摘要写到标准错误，退出码为 0（成功）、1（不可行、标签错位、离网输出或核验失败）、2（参数、无效规格、CSV 语法或文件读写错误）。
+约束失败时不写结果，输入文件不得作为输出文件（同路径/同 inode 检测）。

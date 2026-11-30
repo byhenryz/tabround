@@ -1,7 +1,15 @@
-// import {
-//   "z2823253773-p/tabround" @lib,
-// }
+import {
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/ref",
+  "z2823253773-p/tabround/src/io",
+  "z2823253773-p/tabround/src/model",
+  "z2823253773-p/tabround/src/solver",
+}
+
+supported_targets = "native"
 
 options(
   "is-main": true,
+  "native-stub": [ "file_io.c" ],
 )
