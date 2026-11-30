@@ -1,0 +1,7 @@
+// import {
+//   "z2823253773-p/tabround" @lib,
+// }
+
+options(
+  "is-main": true,
+)
