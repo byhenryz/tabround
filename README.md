@@ -64,6 +64,24 @@ python3 scripts/oracle_ortools.py
 - `moon test --target js` / `moon test --target wasm-gc`：各 `24/24` 通过。
 - `scripts/oracle_ortools.py`：`30/30` 通过（`20 OPTIMAL` 整数目标值完全一致，`10 INFEASIBLE` 判定完全一致）+ CLI 端到端 `9/9` 通过。
 
+## 性能实测
+
+```bash
+moon build --target native --deny-warn
+python3 scripts/benchmark.py
+```
+
+脚本仅用 Python 标准库。固定种子 `20261130` 生成含正负数的二维表，以两位小数运行自动边际模式。每个尺寸预热 1 次后测 7 次，表中为包含进程启动与 CSV 读写的耗时中位数。吞吐按单元格数除以耗时计算，`L1` 由输出 CSV 重新计算，单位为 `0.00000001`。
+
+实测环境为 macOS 26.4 arm64、Moon CLI `0.1.20260713`、Python 3.14.6，Native 默认调试构建。
+
+| 表格 | round 耗时（ms） | verify 耗时（ms） | round（格/秒） | verify（格/秒） | 精确 L1（整数单位） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 10x10 | 2.38 | 2.06 | 42,085 | 48,577 | 25,100,000 |
+| 20x20 | 4.54 | 2.38 | 88,115 | 167,812 | 102,500,000 |
+| 30x30 | 11.07 | 2.89 | 81,303 | 311,715 | 231,900,000 |
+| 50x50 | 52.71 | 4.54 | 47,429 | 550,449 | 633,700,000 |
+
 ## 文档
 
 - [参赛项目说明](PROPOSAL.md)
