@@ -55,14 +55,44 @@ $TABROUND round examples/infeasible.csv --out /tmp/infeasible_out.csv \
 python3 scripts/oracle_ortools.py
 ```
 
-该脚本使用 OR-Tools CP-SAT 直接对每个单元格建立整数变量和行列和约束（独立于网络流规约），对 30 组固定种子的 `10×10` 至 `30×30` 表核对可行性与精确整数 `L1` 目标值，并运行 9 项 CLI 端到端及错误退出码检查。
+该脚本使用 OR-Tools CP-SAT 直接对每个单元格建立整数变量和行列和约束（独立于网络流规约），对 30 组固定种子的 `10×10` 至 `30×30` 表核对可行性与精确整数 `L1` 目标值，并运行 11 项 CLI 端到端及错误退出码检查。
 
 ## 实测验证摘要（v0.1）
 
 - `moon check`：0 warnings, 0 errors。
-- `moon test`（Native）：`27/27` 通过（含 192 组小表穷举最优对照、500 组自动模式性质测试、CSV 解析/格式化与 CLI 参数/工作流测试）。
-- `moon test --target js` / `moon test --target wasm-gc`：各 `24/24` 通过。
-- `scripts/oracle_ortools.py`：`30/30` 通过（`20 OPTIMAL` 整数目标值完全一致，`10 INFEASIBLE` 判定完全一致）+ CLI 端到端 `9/9` 通过。
+- `moon test`（Native）：`34/34` 通过（含 192 组小表穷举最优对照、500 组自动模式性质测试、CSV 解析/格式化与 CLI 参数/工作流测试）。
+- `moon test --target js` / `moon test --target wasm-gc`：各 `30/30` 通过。
+- `scripts/oracle_ortools.py`：`30/30` 通过（`20 OPTIMAL` 整数目标值完全一致，`10 INFEASIBLE` 判定完全一致）+ CLI 端到端 `11/11` 通过。
+
+## MoonBit 核心库用法
+
+在本仓库的调用包中，设置 `moon.pkg` 如下。其他模块可先将本仓库配置为依赖，再用相同的导入路径。
+
+```text
+import {
+  "z2823253773-p/tabround/src/model",
+  "z2823253773-p/tabround/src/solver",
+}
+
+pkgtype(kind: "executable")
+```
+
+以下示例将两行明细舍入到整数，并要求行合计、列合计分别为 `[3, 3]`。输入通过 `parse_raw` 转成定点单位，目标和输出使用整数刻度。
+
+```moonbit
+fn main {
+  let a = @model.parse_raw("1.4", 0).unwrap()
+  let b = @model.parse_raw("1.6", 0).unwrap()
+  let spec = @model.TableSpec::new([[a, b], [a, b]], options={
+    ..@model.RoundOptions::default(),
+    row_totals: Some([3L, 3L]),
+    col_totals: Some([3L, 3L]),
+  })
+  let result = @solver.solve(spec).unwrap()
+  @model.verify(spec, result).unwrap()
+  println(result.error) // 2000000，相当于原始单位上的 2.0
+}
+```
 
 ## 性能实测
 
