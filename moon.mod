@@ -1,10 +1,10 @@
-name = "z2823253773-p/tabround"
+name = "byhenryz/tabround"
 
 version = "0.1.0"
 
 readme = "README.md"
 
-repository = "https://github.com/z2823253773-p/tabround"
+repository = "https://github.com/byhenryz/tabround"
 
 license = "MIT"
 

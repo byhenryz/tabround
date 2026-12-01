@@ -3,9 +3,9 @@
 ## 基本信息
 
 **项目名称**　tabround 二维报表受控舍入库与命令行工具\
-**参赛者**　[你的昵称或GitHub ID]\
+**参赛者**　byhenryz\
 **联系方式**　[你的手机号或邮箱]\
-**GitHub 仓库**　[z2823253773-p/tabround](https://github.com/z2823253773-p/tabround)
+**GitHub 仓库**　[byhenryz/tabround](https://github.com/byhenryz/tabround)
 
 ## 项目简介与通用性说明
 

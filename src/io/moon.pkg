@@ -1,4 +1,4 @@
 import {
   "moonbitlang/core/hashmap",
-  "z2823253773-p/tabround/src/model",
+  "byhenryz/tabround/src/model",
 }

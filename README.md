@@ -70,8 +70,8 @@ python3 scripts/oracle_ortools.py
 
 ```text
 import {
-  "z2823253773-p/tabround/src/model",
-  "z2823253773-p/tabround/src/solver",
+  "byhenryz/tabround/src/model",
+  "byhenryz/tabround/src/solver",
 }
 
 pkgtype(kind: "executable")
