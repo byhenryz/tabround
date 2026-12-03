@@ -12,50 +12,60 @@
 
 ## 构建与测试
 
+安装 MoonBit 工具链后，克隆仓库并构建。[工具链安装说明](https://www.moonbitlang.com/download)
+
 ```bash
-moon check
-moon test
-moon build --target native
-# 可选：验证纯库包在其他后端通过测试
-moon test --target js
-moon test --target wasm-gc
+git clone https://github.com/byhenryz/tabround.git
+cd tabround
+for target in native js wasm-gc; do
+  moon check --target "$target" --deny-warn
+  moon test --target "$target" --deny-warn
+done
+moon build --target native --deny-warn
 ```
 
 构建完成后 Native 可执行文件位于 `_build/native/debug/build/src/cmd/main/main.exe`（下称 `TABROUND`）。
 
 ## CLI 运行样例
 
-仓库 `examples/` 下提供 4 个最小复现样例：
+CSV 可直接写成数值矩阵，也可在第一行和第一列加标签。带标签时左上角留空，各轴标签须非空且唯一。字段用逗号分隔，数值用普通十进制，标签不得包含逗号、引号或换行。运行 `verify` 时沿用 `round` 的精度、目标合计及锁定选项。
+
+以下四组样例覆盖自动与显式合计、锁定和无解诊断。
 
 ```bash
 TABROUND=./_build/native/debug/build/src/cmd/main/main.exe
+example_dir=$(mktemp -d)
 
 # 1. 经典冲突表（显式行列目标均为 3,3；舍入并独立核验）
-$TABROUND round examples/conflict.csv --out /tmp/conflict_out.csv --row-totals 3,3 --col-totals 3,3
-$TABROUND verify examples/conflict.csv /tmp/conflict_out.csv --row-totals 3,3 --col-totals 3,3
+"$TABROUND" round examples/conflict.csv --out "$example_dir/conflict.csv" --row-totals 3,3 --col-totals 3,3
+"$TABROUND" verify examples/conflict.csv "$example_dir/conflict.csv" --row-totals 3,3 --col-totals 3,3
 
 # 2. 百分比交叉表（保留 2 位小数、保护零格、自动边际合计精确为 100.00）
-$TABROUND round examples/percent.csv --out /tmp/percent_out.csv --decimals 2 --preserve-zero
-$TABROUND verify examples/percent.csv /tmp/percent_out.csv --decimals 2 --preserve-zero
+"$TABROUND" round examples/percent.csv --out "$example_dir/percent.csv" --decimals 2 --preserve-zero
+"$TABROUND" verify examples/percent.csv "$example_dir/percent.csv" --decimals 2 --preserve-zero
 
 # 3. 锁定单元格（锁定 (0,0)=2，唯一解为 [[2,1],[1,2]]）
-$TABROUND round examples/locked.csv --row-totals 3,3 --col-totals 3,3 --lock 0,0,2
+"$TABROUND" round examples/locked.csv --out "$example_dir/locked.csv" --row-totals 3,3 --col-totals 3,3 --lock 0,0,2
+"$TABROUND" verify examples/locked.csv "$example_dir/locked.csv" --row-totals 3,3 --col-totals 3,3 --lock 0,0,2
 
 # 4. 不可行约束诊断（退出码 1，不写输出文件，stderr 输出最小割可达行 [0, 1]、可达列 [0]、缺口 1）
-$TABROUND round examples/infeasible.csv --out /tmp/infeasible_out.csv \
+"$TABROUND" round examples/infeasible.csv --out "$example_dir/infeasible.csv" \
   --row-totals 1,1,1 --col-totals 1,1,1 \
   --lock 0,1,0 --lock 0,2,0 --lock 1,1,0 --lock 1,2,0
 ```
 
 ## 外部 OR-Tools 对拍复现（R6）
 
-在已安装 Python `ortools` 的环境中运行：
+先构建 Native CLI，再用独立的 Python 环境运行对拍。Python 3.12 可用。
 
 ```bash
-python3 scripts/oracle_ortools.py
+oracle_env=$(mktemp -d)
+python3 -m venv "$oracle_env"
+"$oracle_env/bin/python" -m pip install -r scripts/requirements-oracle.txt
+"$oracle_env/bin/python" scripts/oracle_ortools.py
 ```
 
-该脚本使用 OR-Tools CP-SAT 直接对每个单元格建立整数变量和行列和约束（独立于网络流规约），对 30 组固定种子的 `10×10` 至 `30×30` 表核对可行性与精确整数 `L1` 目标值，并运行 11 项 CLI 端到端及错误退出码检查。
+OR-Tools CP-SAT 直接对明细格和行列边际建模。脚本用固定种子测试 30 组 `10×10` 至 `30×30` 的表，直接读取输出 CSV 核验标签、精度、相邻取整、锁定格与边际，然后用重算的整数 `L1` 对照 CP-SAT。完整运行还检查 11 项 CLI 端到端场景。Linux CI 同时运行四组冒烟样例和 30 组对拍。[CI 工作流](https://github.com/byhenryz/tabround/actions/workflows/ci.yml)
 
 ## 实测验证摘要（v0.1）
 
@@ -111,6 +121,10 @@ python3 scripts/benchmark.py
 | 20x20 | 4.54 | 2.38 | 88,115 | 167,812 | 102,500,000 |
 | 30x30 | 11.07 | 2.89 | 81,303 | 311,715 | 231,900,000 |
 | 50x50 | 52.71 | 4.54 | 47,429 | 550,449 | 633,700,000 |
+
+## 许可证与引用
+
+项目采用 [MIT 许可证](LICENSE)。整数规划对拍使用 Apache-2.0 许可的 OR-Tools，仅在开发验证时安装。受控舍入的建模参考 Cox 与 Ernst 的论文。[Controlled Rounding](https://doi.org/10.1080/03155986.1982.11731877) · [OR-Tools 许可证](https://github.com/google/or-tools/blob/stable/LICENSE)
 
 ## 文档
 

@@ -10,10 +10,11 @@
 | **M3 受控舍入求解与穷举对拍** | M1, M2 | 实现残差平移规约 `solve`、零保护、锁定单元格、最小割冲突诊断；编写小表穷举最优 Oracle 测试与 500 组随机 Cox–Ernst 性质测试 | R1, R2, R3, R4, R5 | `moon test` 全绿（小表 100% 最优 + 500 随机表零违约） | 已完成。`moon check && moon test` 通过（19/19）；192 组小表与独立穷举的可行性和精确最优值一致；固定种子 500/500 无锁表可行并通过 `verify`；显式与自动最小割、局部和总额缺口通过。JS、Wasm GC 各 19/19，Native 构建通过。 |
 | **M4 CSV CLI、OR-Tools 对拍与交付文档** | M3 | 实现极简 CSV 读写与 `round`/`verify` CLI；编写 `scripts/oracle_ortools.py` 对拍 30 组大表；补齐 `README.md` 运行样例与验收记录 | R6 | `moon check && moon test` + `python3 scripts/oracle_ortools.py` 全通过 + CLI 端到端样例通过 | 已完成。`moon check`（0 warning）；`moon test` Native `27/27`、JS `24/24`、Wasm-GC `24/24` 全通过；`moon build --target native` 通过；`scripts/oracle_ortools.py`（OR-Tools CP-SAT 独立整数变量建模）`30/30` 通过（20 OPTIMAL 精确整数目标一致，10 INFEASIBLE 一致）且 CLI 端到端 `9/9` 通过；`examples/` 4 组样例与 `README.md` 复现命令已补齐。 |
 
-## 下一步及阻塞项
+## 交付后的维护记录
 
-- **当前第一步**：Gate 2 待验收。请验收对话独立复跑 `moon check && moon test`、`moon build --target native`、CLI 样例与 `scripts/oracle_ortools.py`，按 R6 与官方 4×25 分维度审查并在 `REVIEW.md` 签字放行。
-- **阻塞项**：无。OR-Tools 外部验收需在已安装 Python `ortools` 的环境中运行 `scripts/oracle_ortools.py`。
+- **Gate 2 已通过**。基线验收结论及 R6 证据见 [REVIEW.md](REVIEW.md#gate-2最终交付模拟评审m4-结束后)。
+- **2026-12-03，验收复现**。对拍直接检查导出的 CSV，并用重算的整数误差对照 OR-Tools。Linux CI 工作流已配置固定版本的依赖和 30 组对拍。README 补齐构建、CSV 格式、CLI 样例、对拍环境与许可证入口。
+- **本机验证**。三个后端的 `moon check` 与 `moon test` 均通过 `--deny-warn`，测试分别为 Native 34/34、JS 30/30、Wasm-GC 30/30。Native 构建、README 四组样例、OR-Tools 30/30、CLI 11/11 及四种尺寸 benchmark 均通过。独立环境复跑了 CI 的对拍步骤，并验证了错误小数位、标签和锁定格会被拒绝。
 
 ## 最终交付物及复现入口
 

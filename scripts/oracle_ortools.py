@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import csv
 import os
 import random
 import re
@@ -86,6 +87,58 @@ def write_case_csv(path: Path, case: Case) -> None:
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def audit_output_csv(case: Case, path: Path) -> int:
+    """Check the serialized result and recompute its exact integer L1 objective."""
+    m, n = len(case.raw_values), len(case.raw_values[0])
+    with path.open(encoding="utf-8", newline="") as stream:
+        records = list(csv.reader(stream, strict=True))
+    if case.labeled:
+        expected_header = ["", *(f"C{j}" for j in range(n))]
+        if records[:1] != [expected_header]:
+            raise AssertionError(f"{case.name}: output column labels or order changed")
+        records = records[1:]
+        if [row[:1] for row in records] != [[f"R{i}"] for i in range(m)]:
+            raise AssertionError(f"{case.name}: output row labels or order changed")
+        records = [row[1:] for row in records]
+    if len(records) != m or any(len(row) != n for row in records):
+        raise AssertionError(f"{case.name}: output shape differs from the input")
+
+    decimal_places = rf"\.[0-9]{{{case.decimals}}}" if case.decimals else ""
+    grid_value = re.compile(r"[+-]?[0-9]+" + decimal_places)
+    locked = {(i, j): value for i, j, value in case.locks}
+    rows = [0] * m
+    cols = [0] * n
+    error = 0
+    for i, row in enumerate(records):
+        for j, token in enumerate(row):
+            if grid_value.fullmatch(token) is None:
+                raise AssertionError(f"{case.name}: output precision at ({i}, {j}): {token!r}")
+            tick = int(token.replace(".", ""))
+            raw = case.raw_values[i][j]
+            if tick not in (floor_tick(raw), ceil_tick(raw)):
+                raise AssertionError(f"{case.name}: non-adjacent output at ({i}, {j})")
+            locked_value = locked.get((i, j))
+            if locked_value is None:
+                error += abs(tick * SUB_SCALE - raw)
+            elif tick != locked_value:
+                raise AssertionError(f"{case.name}: output changed the lock at ({i}, {j})")
+            rows[i] += tick
+            cols[j] += tick
+
+    if case.row_totals is not None and case.col_totals is not None:
+        if rows != case.row_totals or cols != case.col_totals:
+            raise AssertionError(f"{case.name}: output does not match the explicit margins")
+    else:
+        for rounded, original in ((rows, case.raw_values), (cols, zip(*case.raw_values))):
+            for tick, cells in zip(rounded, original):
+                raw = sum(cells)
+                if not floor_tick(raw) <= tick <= ceil_tick(raw):
+                    raise AssertionError(f"{case.name}: output margin is outside adjacent ticks")
+        if sum(rows) != round_half_up_total(sum(map(sum, case.raw_values))):
+            raise AssertionError(f"{case.name}: output does not match the automatic total")
+    return error
+
+
 def build_cli_flags(case: Case) -> list[str]:
     flags: list[str] = ["--decimals", str(case.decimals)]
     if case.preserve_zero:
@@ -156,12 +209,13 @@ def solve_with_ortools(case: Case) -> tuple[str, Optional[int]]:
             == round_half_up_total(raw_total)
         )
 
-    model.Minimize(sum(err_terms))
+    objective = sum(err_terms)
+    model.Minimize(objective)
     solver = cp_model.CpSolver()
     solver.parameters.num_search_workers = 4
     status = solver.Solve(model)
     if status == cp_model.OPTIMAL:
-        return "OPTIMAL", int(round(solver.ObjectiveValue()))
+        return "OPTIMAL", solver.Value(objective)
     if status == cp_model.INFEASIBLE:
         return "INFEASIBLE", None
     raise RuntimeError(
@@ -501,10 +555,14 @@ def main() -> int:
                     raise AssertionError(
                         f"{case.name}: missing raw_error in tabround stderr: {res.stderr}"
                     )
-                actual_obj = int(m_err.group(1))
+                actual_obj = audit_output_csv(case, out_csv)
                 if actual_obj != expected_obj:
                     raise AssertionError(
-                        f"{case.name}: objective mismatch: tabround={actual_obj}, OR-Tools={expected_obj}"
+                        f"{case.name}: objective mismatch: CSV={actual_obj}, OR-Tools={expected_obj}"
+                    )
+                if int(m_err.group(1)) != actual_obj:
+                    raise AssertionError(
+                        f"{case.name}: objective summary mismatch: CSV={actual_obj}, stderr={m_err.group(1)}"
                     )
                 ver = run_cli(binary, ["verify", str(in_csv), str(out_csv), *flags])
                 if ver.returncode != 0:

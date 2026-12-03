@@ -60,3 +60,10 @@ jobs:
           test "$status" -eq 1
           test ! -e "$output"
           grep -F 'reachable_rows=[0, 1], reachable_cols=[0], deficit=1' "$smoke_dir/diagnostic"
+      - name: Compare exported CSV with the OR-Tools oracle
+        shell: bash
+        run: |
+          oracle_env="$RUNNER_TEMP/tabround-oracle"
+          python3 -m venv "$oracle_env"
+          "$oracle_env/bin/python" -m pip install -r scripts/requirements-oracle.txt
+          "$oracle_env/bin/python" scripts/oracle_ortools.py --skip-e2e
