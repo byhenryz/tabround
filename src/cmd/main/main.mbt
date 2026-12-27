@@ -12,7 +12,7 @@ fn main {
 }
 
 ///|
-fn execute_cli(args : Array[String]) -> Int {
+fn execute_cli(args : Array[String]) -> Int32 {
   let cmd = match parse_args(args) {
     Ok(c) => c
     Err(msg) => {
@@ -21,7 +21,7 @@ fn execute_cli(args : Array[String]) -> Int {
     }
   }
   match cmd {
-    Help => {
+    Help =>
       match write_stdout(USAGE) {
         Ok(_) => 0
         Err(msg) => {
@@ -29,7 +29,14 @@ fn execute_cli(args : Array[String]) -> Int {
           2
         }
       }
-    }
+    Version =>
+      match write_stdout(VERSION_TEXT) {
+        Ok(_) => 0
+        Err(msg) => {
+          write_stderr("error: \{msg}\n")
+          2
+        }
+      }
     Round(in_path, out_path, options) => {
       match out_path {
         Some(dest) =>

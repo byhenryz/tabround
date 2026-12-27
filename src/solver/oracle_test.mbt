@@ -94,14 +94,14 @@ priv struct Rng {
 }
 
 ///|
-fn Rng::next(self : Rng, bound : Int) -> Int {
+fn Rng::next(self : Rng, bound : Int32) -> Int32 {
   self.state = self.state * 48271L % 2147483647L
   (self.state % bound.to_int64()).to_int()
 }
 
 ///|
 test "R5: 192 fixed small tables match exhaustive feasibility and exact optimum" {
-  let rng : Rng = { state: 97431L }
+  let rng : Rng = { state: 97431L, }
   let samples = [
     -1699999L, -500000L, -499999L, 0L, 249999L, 500000L, 500001L, 2800000L,
   ]
@@ -119,7 +119,7 @@ test "R5: 192 fixed small tables match exhaustive feasibility and exact optimum"
         for i, row in values {
           for j, raw in row {
             if (i + j + fixture) % 3 == 0 {
-              locks.push({ row: i, col: j, value: oracle_floor(raw) })
+              locks.push({ row: i, col: j, value: oracle_floor(raw), })
             }
           }
         }
@@ -165,7 +165,7 @@ test "R5: 192 fixed small tables match exhaustive feasibility and exact optimum"
 
 ///|
 test "R5: 500 fixed-seed unlocked tables have an independently verified automatic solution" {
-  let rng : Rng = { state: 20261129L }
+  let rng : Rng = { state: 20261129L, }
   for fixture in 0..<500 {
     let m = rng.next(8) + 1
     let n = rng.next(8) + 1

@@ -1,17 +1,19 @@
 ///|
 enum Command {
   Help
+  Version
   Round(String, String?, @model.RoundOptions)
   Verify(String, String, @model.RoundOptions)
 }
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 struct CommandOutcome {
-  exit_code : Int
+  exit_code : Int32
   stdout_text : String?
   stderr_text : String
-} derive(Eq, Debug)
+}
 
 ///|
 const USAGE : String =
@@ -25,8 +27,12 @@ const USAGE : String =
   #|  --row-totals v1,v2,...  Explicit row totals (must be paired with --col-totals)
   #|  --col-totals v1,v2,...  Explicit column totals (must be paired with --row-totals)
   #|  --lock row,col,value    Lock cell (0-based row, col) to value (repeatable)
+  #|  -V, --version           Show version information
   #|  -h, --help              Show this help message
   #|
+
+///|
+const VERSION_TEXT : String = "tabround 0.1.0\n"
 
 ///|
 fn split_commas(text : String) -> Array[String] {
@@ -45,14 +51,14 @@ fn split_commas(text : String) -> Array[String] {
 }
 
 ///|
-fn parse_nonneg_int(text : String, field : String) -> Result[Int, String] {
+fn parse_nonneg_int(text : String, field : String) -> Result[Int32, String] {
   if text.is_empty() {
     return Err("\{field}: expected a non-negative integer")
   }
   let mut acc = 0L
   for ch in text {
     match ch {
-      '0'..='9' => {
+      '0'..<='9' => {
         acc = acc * 10L + (ch.to_int() - '0'.to_int()).to_int64()
         if acc > 2147483647L {
           return Err("\{field}: integer out of range")
@@ -67,7 +73,7 @@ fn parse_nonneg_int(text : String, field : String) -> Result[Int, String] {
 ///|
 fn parse_totals_arg(
   text : String,
-  decimals : Int,
+  decimals : Int32,
   field : String,
 ) -> Result[Array[Int64], String] {
   if text.is_empty() {
@@ -91,7 +97,7 @@ fn parse_totals_arg(
 ///|
 fn parse_lock_arg(
   text : String,
-  decimals : Int,
+  decimals : Int32,
 ) -> Result[@model.LockedCell, String] {
   let parts = split_commas(text)
   if parts.length() != 3 {
@@ -110,7 +116,7 @@ fn parse_lock_arg(
     Err(@model.InputError(msg)) =>
       return Err("--lock value ('\{parts[2]}'): \{msg}")
   }
-  Ok({ row, col, value })
+  Ok({ row, col, value, })
 }
 
 ///|
@@ -140,6 +146,12 @@ fn parse_args(args : Array[String]) -> Result[Command, String] {
   let sub = args[0]
   if sub == "-h" || sub == "--help" {
     return Ok(Help)
+  }
+  if sub == "-V" || sub == "--version" {
+    if args.length() != 1 {
+      return Err("\{sub} does not take additional arguments")
+    }
+    return Ok(Version)
   }
   if sub != "round" && sub != "verify" {
     return Err("unknown subcommand '\{sub}' (expected 'round' or 'verify')")
@@ -339,7 +351,9 @@ fn parse_args(args : Array[String]) -> Result[Command, String] {
     Ok(Round(positionals[0], out_path, options))
   } else {
     if positionals.length() != 2 {
-      return Err("'verify' expects exactly 2 CSV paths: <input.csv> <output.csv>")
+      return Err(
+        "'verify' expects exactly 2 CSV paths: <input.csv> <output.csv>",
+      )
     }
     Ok(Verify(positionals[0], positionals[1], options))
   }
@@ -353,7 +367,11 @@ fn run_round_text(
   let table = match @io.parse_input_csv(input_text, options.decimals) {
     Ok(t) => t
     Err(@io.CsvError(msg)) =>
-      return { exit_code: 2, stdout_text: None, stderr_text: "error: \{msg}\n" }
+      return {
+        exit_code: 2,
+        stdout_text: None,
+        stderr_text: "error: \{msg}\n",
+      }
   }
   let spec = @model.TableSpec::new(table.values, options~)
   match @solver.solve(spec) {
@@ -364,7 +382,7 @@ fn run_round_text(
       let total_str = @io.format_ticks(result.total, options.decimals)
       let err_str = @io.format_raw(result.error, options.decimals)
       let summary = "ok: rounded \{rows}x\{cols} table (decimals=\{options.decimals}, total=\{total_str}, l1_error=\{err_str}, raw_error=\{result.error})\n"
-      { exit_code: 0, stdout_text: Some(csv), stderr_text: summary }
+      { exit_code: 0, stdout_text: Some(csv), stderr_text: summary, }
     }
     Err(@model.InvalidInput(msg)) =>
       {
@@ -374,7 +392,7 @@ fn run_round_text(
       }
     Err(@model.Infeasible(diag)) => {
       let msg = @io.format_diag(diag, options.decimals)
-      { exit_code: 1, stdout_text: None, stderr_text: "\{msg}\n" }
+      { exit_code: 1, stdout_text: None, stderr_text: "\{msg}\n", }
     }
   }
 }
@@ -435,7 +453,7 @@ fn run_verify_text(
       let total_str = @io.format_ticks(result.total, options.decimals)
       let err_str = @io.format_raw(result.error, options.decimals)
       let summary = "ok: verified \{rows}x\{cols} table (decimals=\{options.decimals}, total=\{total_str}, l1_error=\{err_str}, raw_error=\{result.error})\n"
-      { exit_code: 0, stdout_text: None, stderr_text: summary }
+      { exit_code: 0, stdout_text: None, stderr_text: summary, }
     }
     Err(@model.InvalidSpec(msg)) =>
       {

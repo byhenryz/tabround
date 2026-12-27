@@ -1,6 +1,5 @@
 /_build/
 /.mooncakes/
 .DS_Store
-
-# Generated MoonBit package interfaces
-pkg.generated.mbti
+__pycache__/
+*.pyc

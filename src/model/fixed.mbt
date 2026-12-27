@@ -3,10 +3,11 @@
 pub const SUB_SCALE : Int64 = 1_000_000
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub suberror InputError {
   InputError(String)
-} derive(Eq, Debug)
+}
 
 ///|
 pub fn checked_add(
@@ -67,8 +68,8 @@ pub fn ceil_tick(raw : Int64) -> Int64 {
 ///|
 fn parse_fixed(
   text : String,
-  decimals : Int,
-  extra : Int,
+  decimals : Int32,
+  extra : Int32,
 ) -> Int64 raise InputError {
   if decimals < 0 || decimals > 4 {
     raise InputError("decimals: expected 0..4")
@@ -85,7 +86,7 @@ fn parse_fixed(
     match ch {
       '-' | '+' if i == 0 => negative = ch == '-'
       '.' if whole_digits && !point => point = true
-      '0'..='9' => {
+      '0'..<='9' => {
         if point {
           fractional_digits = true
           if used == places {
@@ -127,7 +128,7 @@ fn append_digit(acc : Int64, digit : Int64) -> Int64 raise InputError {
 ///|
 /// Parse an original value in units of one millionth of an output tick.
 #warnings("-result_error_return")
-pub fn parse_raw(text : String, decimals : Int) -> Result[Int64, InputError] {
+pub fn parse_raw(text : String, decimals : Int32) -> Result[Int64, InputError] {
   Ok(parse_fixed(text, decimals, 6)) catch {
     error => Err(error)
   }
@@ -136,7 +137,10 @@ pub fn parse_raw(text : String, decimals : Int) -> Result[Int64, InputError] {
 ///|
 /// Parse a value that must already lie on the output grid.
 #warnings("-result_error_return")
-pub fn parse_ticks(text : String, decimals : Int) -> Result[Int64, InputError] {
+pub fn parse_ticks(
+  text : String,
+  decimals : Int32,
+) -> Result[Int64, InputError] {
   Ok(parse_fixed(text, decimals, 0)) catch {
     error => Err(error)
   }

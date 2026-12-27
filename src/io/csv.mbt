@@ -1,29 +1,33 @@
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) struct CsvLabels {
   rows : Array[String]
   cols : Array[String]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) struct CsvTable {
   labels : CsvLabels?
   values : Array[Array[Int64]]
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub suberror CsvError {
   CsvError(String)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) enum OutputParseError {
   MalformedCsv(String)
   OffGrid(String)
-} derive(Eq, Debug)
+}
 
 ///|
 priv struct RawGrid {
@@ -50,7 +54,7 @@ fn is_ordinary_decimal(text : String) -> Bool {
     match ch {
       '-' | '+' if i == 0 => ()
       '.' if whole_digits && !point => point = true
-      '0'..='9' =>
+      '0'..<='9' =>
         if point {
           fractional_digits = true
         } else {
@@ -190,7 +194,7 @@ fn parse_grid(text : String) -> RawGrid raise CsvError {
       }
       cells.push(row_cells)
     }
-    { labels: Some({ rows: row_labels, cols: col_labels }), cells }
+    { labels: Some({ rows: row_labels, cols: col_labels, }), cells, }
   } else {
     let cells : Array[Array[String]] = []
     for i, record in records {
@@ -203,7 +207,7 @@ fn parse_grid(text : String) -> RawGrid raise CsvError {
       }
       cells.push(row_cells)
     }
-    { labels: None, cells }
+    { labels: None, cells, }
   }
 }
 
@@ -212,7 +216,7 @@ fn parse_grid(text : String) -> RawGrid raise CsvError {
 #warnings("-result_error_return")
 pub fn parse_input_csv(
   text : String,
-  decimals : Int,
+  decimals : Int32,
 ) -> Result[CsvTable, CsvError] {
   if decimals < 0 || decimals > 4 {
     return Err(CsvError("decimals: expected 0..4"))
@@ -230,7 +234,7 @@ pub fn parse_input_csv(
     }
     values.push(parsed_row)
   }
-  Ok({ labels: grid.labels, values })
+  Ok({ labels: grid.labels, values, })
 }
 
 ///|
@@ -238,7 +242,7 @@ pub fn parse_input_csv(
 /// Distinguishes malformed CSV syntax from valid decimals that lie off the output grid.
 pub fn parse_output_csv(
   text : String,
-  decimals : Int,
+  decimals : Int32,
 ) -> Result[CsvTable, OutputParseError] {
   if decimals < 0 || decimals > 4 {
     return Err(MalformedCsv("decimals: expected 0..4"))
@@ -267,7 +271,7 @@ pub fn parse_output_csv(
     }
     values.push(parsed_row)
   }
-  Ok({ labels: grid.labels, values })
+  Ok({ labels: grid.labels, values, })
 }
 
 ///|
@@ -297,8 +301,8 @@ pub fn check_labels(
 fn format_scaled_uint64(
   negative : Bool,
   mag : UInt64,
-  places : Int,
-  min_places : Int,
+  places : Int32,
+  min_places : Int32,
 ) -> String {
   if places <= 0 {
     if negative && mag != 0UL {
@@ -341,7 +345,7 @@ fn format_scaled_uint64(
 
 ///|
 /// Format a grid tick value with exactly `decimals` fractional digits.
-pub fn format_ticks(ticks : Int64, decimals : Int) -> String {
+pub fn format_ticks(ticks : Int64, decimals : Int32) -> String {
   let negative = ticks < 0L
   let mag = if negative {
     0UL - ticks.reinterpret_as_uint64()
@@ -354,7 +358,7 @@ pub fn format_ticks(ticks : Int64, decimals : Int) -> String {
 ///|
 /// Format an exact raw-unit value (q / 1_000_000), trimming redundant trailing zeros
 /// while keeping at least `decimals` fractional digits.
-pub fn format_raw(raw : Int64, decimals : Int) -> String {
+pub fn format_raw(raw : Int64, decimals : Int32) -> String {
   let negative = raw < 0L
   let mag = if negative {
     0UL - raw.reinterpret_as_uint64()
@@ -369,7 +373,7 @@ pub fn format_raw(raw : Int64, decimals : Int) -> String {
 pub fn format_csv(
   labels : CsvLabels?,
   values : Array[Array[Int64]],
-  decimals : Int,
+  decimals : Int32,
 ) -> String {
   let out = StringBuilder()
   match labels {
@@ -403,7 +407,7 @@ pub fn format_csv(
 }
 
 ///|
-fn format_int_list(items : Array[Int]) -> String {
+fn format_int_list(items : Array[Int32]) -> String {
   let out = StringBuilder()
   out.write_char('[')
   for i, item in items {
@@ -418,7 +422,7 @@ fn format_int_list(items : Array[Int]) -> String {
 
 ///|
 /// Format an infeasibility diagnostic for stderr output.
-pub fn format_diag(diag : @model.InfeasibleDiag, decimals : Int) -> String {
+pub fn format_diag(diag : @model.InfeasibleDiag, decimals : Int32) -> String {
   match diag {
     @model.LocalConflict(axis, index, target, possible, gap) => {
       let axis_name = if axis is @model.Row { "row" } else { "column" }

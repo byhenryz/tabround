@@ -1,13 +1,13 @@
 ///|
 pub(all) struct LockedCell {
-  row : Int
-  col : Int
+  row : Int32
+  col : Int32
   value : Int64
 }
 
 ///|
 pub(all) struct RoundOptions {
-  decimals : Int
+  decimals : Int32
   preserve_zero : Bool
   locks : Array[LockedCell]
   row_totals : Array[Int64]?
@@ -37,12 +37,13 @@ pub(all) struct TableSpec {
 ///|
 pub fn TableSpec::new(
   values : Array[Array[Int64]],
-  options? : RoundOptions = RoundOptions::default(),
+  options~ : RoundOptions = RoundOptions::default(),
 ) -> TableSpec {
-  { values, options }
+  { values, options, }
 }
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) struct RoundResult {
   values : Array[Array[Int64]]
@@ -51,43 +52,48 @@ pub(all) struct RoundResult {
   total : Int64
   // Non-locked L1 error in raw units.
   error : Int64
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) struct Interval {
   lo : Int64
   hi : Int64
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) enum Axis {
   Row
   Column
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) enum InfeasibleDiag {
-  LocalConflict(Axis, Int, Interval, Interval, Int64)
+  LocalConflict(Axis, Int32, Interval, Interval, Int64)
   TotalConflict(Int64, Interval, Int64)
-  MinCut(Array[Int], Array[Int], Int64)
-} derive(Eq, Debug)
+  MinCut(Array[Int32], Array[Int32], Int64)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) enum TabRoundError {
   InvalidInput(String)
   Infeasible(InfeasibleDiag)
-} derive(Eq, Debug)
+}
 
 ///|
+#derive(Eq, Debug)
 #warnings("-deprecated_syntax")
 pub(all) enum VerifyError {
   InvalidSpec(String)
   InvalidResult(String)
-} derive(Eq, Debug)
+}
 
 ///|
 pub struct Constraints {
@@ -123,7 +129,7 @@ fn validate(spec : TableSpec) -> Constraints raise InputError {
   }
   let locked = Array::makei(m, _ => Array::make(n, None))
   for k, lock in locks {
-    let { row, col, value } = lock
+    let { row, col, value, } = lock
     guard row >= 0 && row < m && col >= 0 && col < n else {
       raise InputError("locks[\{k}]: coordinates out of range")
     }
@@ -147,12 +153,16 @@ fn validate(spec : TableSpec) -> Constraints raise InputError {
       guard row_total == sum(cs, "col_totals") else {
         raise InputError("row_totals / col_totals: sums must agree")
       }
-      (rs.map(v => { lo: v, hi: v }), cs.map(v => { lo: v, hi: v }), row_total)
+      (
+        rs.map(v => { lo: v, hi: v, }),
+        cs.map(v => { lo: v, hi: v, }),
+        row_total,
+      )
     }
     (None, None) => automatic_margins(spec.values, n)
     _ => raise InputError("row_totals / col_totals: provide both or neither")
   }
-  { rows, cols, total, locks: locked }
+  { rows, cols, total, locks: locked, }
 }
 
 ///|
@@ -167,7 +177,7 @@ fn sum(values : Array[Int64], field : String) -> Int64 raise InputError {
 ///|
 fn automatic_margins(
   values : Array[Array[Int64]],
-  n : Int,
+  n : Int32,
 ) -> (Array[Interval], Array[Interval], Int64) raise InputError {
   let rows = []
   let columns = Array::make(n, 0L)
@@ -187,7 +197,7 @@ fn automatic_margins(
 
 ///|
 fn adjacent(raw : Int64) -> Interval {
-  { lo: floor_tick(raw), hi: ceil_tick(raw) }
+  { lo: floor_tick(raw), hi: ceil_tick(raw), }
 }
 
 ///|
@@ -273,7 +283,7 @@ fn audit(
       "output total: expected \{constraints.total}, got \{total}",
     )
   }
-  { values, row_totals: rows, col_totals: cols, total, error }
+  { values, row_totals: rows, col_totals: cols, total, error, }
 }
 
 ///|

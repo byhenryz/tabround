@@ -2,12 +2,23 @@ name = "byhenryz/tabround"
 
 version = "0.1.0"
 
-readme = "README.md"
+source = "src"
+
+readme = "README.mbt.md"
 
 repository = "https://github.com/byhenryz/tabround"
 
 license = "MIT"
 
-description = "Exact controlled rounding for two-dimensional tables."
+keywords = [
+  "rounding",
+  "controlled-rounding",
+  "tables",
+  "optimization",
+  "min-cost-flow",
+  "csv",
+]
+
+description = "Exact controlled rounding for two-dimensional tables via minimum-cost flow with independent verification and infeasibility diagnostics."
 
 preferred_target = "native"

@@ -9,7 +9,7 @@ test "parse_input_csv handles unlabeled, labeled, LF and CRLF" {
   ).unwrap()
   assert_eq(
     labeled.labels,
-    Some({ rows: ["Dept A", "Dept B"], cols: ["Jan", "Feb"] }),
+    Some({ rows: ["Dept A", "Dept B"], cols: ["Jan", "Feb"], }),
   )
   assert_eq(labeled.values, [[0L, 3333400000L], [2500500000L, 999500000L]])
 
@@ -22,23 +22,9 @@ test "parse_input_csv handles unlabeled, labeled, LF and CRLF" {
 test "parse_input_csv rejects empty records, ragged rows, quotes, bare CR and duplicate labels" {
   for
     bad in [
-      "",
-      "\n",
-      "\r\n",
-      "1,2\n\n",
-      "\n1,2\n",
-      "1,2\r3,4",
-      "1,2\n3",
-      "1,,2",
-      "\"1\",2",
-      ",A,B\n",
-      ",A,A\nr1,1,2\n",
-      ",A,B\nr1,1,2\nr1,3,4\n",
-      ", ,B\nr1,1,2\n",
-      ",A,B\n ,1,2\n",
-      ",A,B\nr1,1,\n",
-      ",\"A\",B\nr1,1,2\n",
-      "Dept,A,B\nr1,1,2\n",
+      "", "\n", "\r\n", "1,2\n\n", "\n1,2\n", "1,2\r3,4", "1,2\n3", "1,,2", "\"1\",2",
+      ",A,B\n", ",A,A\nr1,1,2\n", ",A,B\nr1,1,2\nr1,3,4\n", ", ,B\nr1,1,2\n", ",A,B\n ,1,2\n",
+      ",A,B\nr1,1,\n", ",\"A\",B\nr1,1,2\n", "Dept,A,B\nr1,1,2\n",
     ] {
     assert_true(@io.parse_input_csv(bad, 0) is Err(_))
   }
@@ -56,9 +42,9 @@ test "parse_output_csv distinguishes off-grid decimals from malformed CSV" {
 
 ///|
 test "check_labels catches missing, extra, and reordered labels" {
-  let a : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"] }
-  let b : @io.CsvLabels = { rows: ["r2", "r1"], cols: ["c1", "c2"] }
-  let c : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c2", "c1"] }
+  let a : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"], }
+  let b : @io.CsvLabels = { rows: ["r2", "r1"], cols: ["c1", "c2"], }
+  let c : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c2", "c1"], }
   assert_true(@io.check_labels(None, None) is Ok(_))
   assert_true(@io.check_labels(Some(a), Some(a)) is Ok(_))
   assert_true(@io.check_labels(Some(a), None) is Err(_))
@@ -81,7 +67,7 @@ test "format_ticks, format_raw and format_csv preserve fixed decimals and labels
   assert_eq(@io.format_raw(500000L, 2), "0.005")
   assert_eq(@io.format_raw(0L, 2), "0.00")
 
-  let lbl : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"] }
+  let lbl : @io.CsvLabels = { rows: ["r1", "r2"], cols: ["c1", "c2"], }
   let csv = @io.format_csv(Some(lbl), [[0L, 3333L], [2501L, 1000L]], 2)
   assert_eq(csv, ",c1,c2\nr1,0.00,33.33\nr2,25.01,10.00\n")
   let parsed = @io.parse_output_csv(csv, 2).unwrap()
@@ -89,11 +75,13 @@ test "format_ticks, format_raw and format_csv preserve fixed decimals and labels
   assert_eq(parsed.values, [[0L, 3333L], [2501L, 1000L]])
 }
 
-
 ///|
 test "UTF-8 BOM and CRLF preserve Chinese labels through CSV round-trip" {
   let input = "\u{feff},一月,二月\r\n研发,0,1.301\r\n财务,-1.3,2.5\r\n"
-  let labels : @io.CsvLabels? = Some({ rows: ["研发", "财务"], cols: ["一月", "二月"] })
+  let labels : @io.CsvLabels? = Some({
+    rows: ["研发", "财务"],
+    cols: ["一月", "二月"],
+  })
   let table = @io.parse_input_csv(input, 2).unwrap()
   assert_eq(table.labels, labels)
   assert_eq(table.values, [[0L, 130100000L], [-130000000L, 250000000L]])

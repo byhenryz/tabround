@@ -1,15 +1,15 @@
 ///|
 priv struct Edge {
-  to : Int
-  reverse : Int
+  to : Int32
+  reverse : Int32
   mut capacity : Int64
   cost : Int64
 }
 
 ///|
 pub struct EdgeId {
-  from : Int
-  index : Int
+  from : Int32
+  index : Int32
 }
 
 ///|
@@ -19,13 +19,13 @@ pub struct FlowResult {
 }
 
 ///|
-pub struct Graph {
-  priv adj : Array[Array[Edge]]
+struct Graph {
+  adj : Array[Array[Edge]]
 }
 
 ///|
-pub fn Graph::new(nodes : Int) -> Graph {
-  { adj: Array::makei(nodes, _ => []) }
+pub fn Graph::new(nodes : Int32) -> Graph {
+  { adj: Array::makei(nodes, _ => []), }
 }
 
 ///|
@@ -33,8 +33,8 @@ pub fn Graph::new(nodes : Int) -> Graph {
 /// With Int-sized node counts this bounds all shortest-path arithmetic in Int64.
 pub fn Graph::add_edge(
   self : Graph,
-  from : Int,
-  to : Int,
+  from : Int32,
+  to : Int32,
   capacity : Int64,
   cost : Int64,
 ) -> EdgeId {
@@ -43,9 +43,9 @@ pub fn Graph::add_edge(
   }
   let index = self.adj[from].length()
   let reverse = self.adj[to].length()
-  self.adj[from].push({ to, reverse, capacity, cost })
-  self.adj[to].push({ to: from, reverse: index, capacity: 0L, cost: -cost })
-  { from, index }
+  self.adj[from].push({ to, reverse, capacity, cost, })
+  self.adj[to].push({ to: from, reverse: index, capacity: 0L, cost: -cost, })
+  { from, index, }
 }
 
 ///|
@@ -56,7 +56,7 @@ pub fn Graph::used(self : Graph, id : EdgeId) -> Int64 {
 
 ///|
 // Bellman–Ford initializes Johnson potentials in the presence of negative costs.
-fn Graph::initial_potential(self : Graph, source : Int) -> Array[Int64] {
+fn Graph::initial_potential(self : Graph, source : Int32) -> Array[Int64] {
   let n = self.adj.length()
   let distance = Array::make(n, @int64.MAX_VALUE)
   distance[source] = 0L
@@ -87,7 +87,7 @@ fn Graph::initial_potential(self : Graph, source : Int) -> Array[Int64] {
 ///|
 fn Graph::shortest_paths(
   self : Graph,
-  source : Int,
+  source : Int32,
   potential : Array[Int64],
 ) -> (Array[Int64], Array[EdgeId?]) {
   let n = self.adj.length()
@@ -95,7 +95,7 @@ fn Graph::shortest_paths(
   let parent = Array::make(n, None)
   // The standard queue pops the maximum. Negating both keys favors shorter
   // distances and then lower node indices.
-  let queue : @priority_queue.PriorityQueue[(Int64, Int)] = @priority_queue.PriorityQueue([],
+  let queue : @priority_queue.PriorityQueue[(Int64, Int32)] = @priority_queue.PriorityQueue([],
   )
   distance[source] = 0L
   queue.push((0L, -source))
@@ -112,7 +112,7 @@ fn Graph::shortest_paths(
       let next = d + edge.cost + potential[u] - potential[edge.to]
       if next < distance[edge.to] {
         distance[edge.to] = next
-        parent[edge.to] = Some({ from: u, index: i })
+        parent[edge.to] = Some({ from: u, index: i, })
         queue.push((-next, -edge.to))
       }
     }
@@ -125,8 +125,8 @@ fn Graph::shortest_paths(
 /// must have no reachable negative cycle. The graph is updated in place.
 pub fn Graph::send(
   self : Graph,
-  source : Int,
-  sink : Int,
+  source : Int32,
+  sink : Int32,
   required : Int64,
 ) -> FlowResult {
   if source == sink || required < 0L {
@@ -159,11 +159,11 @@ pub fn Graph::send(
     }
     sent += amount
   }
-  { sent, reachable: self.reachable_from(source) }
+  { sent, reachable: self.reachable_from(source), }
 }
 
 ///|
-fn Graph::reachable_from(self : Graph, source : Int) -> Array[Bool] {
+fn Graph::reachable_from(self : Graph, source : Int32) -> Array[Bool] {
   let reached = Array::make(self.adj.length(), false)
   let queue = [source]
   reached[source] = true

@@ -22,7 +22,7 @@ test "R1 controlled rounding reconciles columns and resolves ties deterministica
   }
   let locked = {
     ..spec,
-    options: { ..spec.options, locks: [{ row: 0, col: 0, value: 2L }] },
+    options: { ..spec.options, locks: [{ row: 0, col: 0, value: 2L, }], },
   }
   let result = @solver.solve(locked).unwrap()
   assert_eq(result.values, [[2L, 1L], [1L, 2L]])
@@ -54,17 +54,20 @@ test "R4 exact row and column targets produce the expected minimum cut" {
     row_totals: Some([1L, 1L, 1L]),
     col_totals: Some([1L, 1L, 1L]),
     locks: [
-      { row: 0, col: 1, value: 0L },
-      { row: 0, col: 2, value: 0L },
-      { row: 1, col: 1, value: 0L },
-      { row: 1, col: 2, value: 0L },
+      { row: 0, col: 1, value: 0L, },
+      { row: 0, col: 2, value: 0L, },
+      { row: 1, col: 1, value: 0L, },
+      { row: 1, col: 2, value: 0L, },
     ],
   }
   let spec = @model.TableSpec::new(
     Array::makei(3, _ => Array::make(3, 400000L)),
     options=opts,
   )
-  assert_eq(@solver.solve(spec), Err(@model.Infeasible(@model.MinCut([0, 1], [0], 1L))))
+  assert_eq(
+    @solver.solve(spec),
+    Err(@model.Infeasible(@model.MinCut([0, 1], [0], 1L))),
+  )
 }
 
 ///|
@@ -86,8 +89,8 @@ test "R4 local conflicts identify the correct axis, range and gap" {
       col_totals: Some([3L, 0L]),
     },
   }
-  let target : @model.Interval = { lo: 3L, hi: 3L }
-  let possible : @model.Interval = { lo: 0L, hi: 2L }
+  let target : @model.Interval = { lo: 3L, hi: 3L, }
+  let possible : @model.Interval = { lo: 0L, hi: 2L, }
   assert_eq(
     @solver.solve(row),
     Err(
@@ -106,9 +109,9 @@ test "R4 local conflicts identify the correct axis, range and gap" {
   )
   let impossible = {
     ..row,
-    options: { ..row.options, row_totals: Some([4L, 0L]) },
+    options: { ..row.options, row_totals: Some([4L, 0L]), },
   }
-  let unpaired = { ..row, options: { ..row.options, row_totals: None } }
+  let unpaired = { ..row, options: { ..row.options, row_totals: None, }, }
   assert_true(@solver.solve(impossible) is Err(@model.InvalidInput(_)))
   assert_true(@solver.solve(unpaired) is Err(@model.InvalidInput(_)))
 }
@@ -120,15 +123,15 @@ test "R4 locks can exclude the original automatic total in both directions" {
     let spec = @model.TableSpec::new([[raw, raw], [raw, raw]], options={
       ..@model.RoundOptions::default(),
       locks: [
-        { row: 0, col: 0, value },
-        { row: 0, col: 1, value },
-        { row: 1, col: 0, value },
+        { row: 0, col: 0, value, },
+        { row: 0, col: 1, value, },
+        { row: 1, col: 0, value, },
       ],
     })
     let allowed : @model.Interval = if value == 0L {
-      { lo: 0L, hi: 1L }
+      { lo: 0L, hi: 1L, }
     } else {
-      { lo: 3L, hi: 4L }
+      { lo: 3L, hi: 4L, }
     }
     assert_eq(
       @solver.solve(spec),
@@ -191,23 +194,25 @@ test "R4 automatic budget network reports a global cut after local checks pass" 
     options={
       ..@model.RoundOptions::default(),
       locks: [
-        { row: 0, col: 0, value: 1L },
-        { row: 1, col: 0, value: 0L },
-        { row: 1, col: 1, value: 0L },
-        { row: 2, col: 1, value: 1L },
-        { row: 2, col: 2, value: 0L },
+        { row: 0, col: 0, value: 1L, },
+        { row: 1, col: 0, value: 0L, },
+        { row: 1, col: 1, value: 0L, },
+        { row: 2, col: 1, value: 1L, },
+        { row: 2, col: 2, value: 0L, },
       ],
     },
   )
-  assert_eq(@solver.solve(spec), Err(@model.Infeasible(@model.MinCut([2], [0], 1L))))
+  assert_eq(
+    @solver.solve(spec),
+    Err(@model.Infeasible(@model.MinCut([2], [0], 1L))),
+  )
 }
-
 
 ///|
 test "single-axis tables report the specific lock conflict and tick gap" {
   let options : @model.RoundOptions = {
     ..@model.RoundOptions::default(),
-    locks: [{ row: 0, col: 0, value: 1L }],
+    locks: [{ row: 0, col: 0, value: 1L, }],
     row_totals: Some([1L]),
     col_totals: Some([0L, 1L]),
   }
@@ -217,15 +222,21 @@ test "single-axis tables report the specific lock conflict and tick gap" {
     row_totals: options.col_totals,
     col_totals: options.row_totals,
   })
-  let target : @model.Interval = { lo: 0L, hi: 0L }
-  let locked : @model.Interval = { lo: 1L, hi: 1L }
+  let target : @model.Interval = { lo: 0L, hi: 0L, }
+  let locked : @model.Interval = { lo: 1L, hi: 1L, }
   assert_eq(
     @solver.solve(row),
-    Err(@model.Infeasible(@model.LocalConflict(@model.Column, 0, target, locked, 1L))),
+    Err(
+      @model.Infeasible(
+        @model.LocalConflict(@model.Column, 0, target, locked, 1L),
+      ),
+    ),
   )
   assert_eq(
     @solver.solve(col),
-    Err(@model.Infeasible(@model.LocalConflict(@model.Row, 0, target, locked, 1L))),
+    Err(
+      @model.Infeasible(@model.LocalConflict(@model.Row, 0, target, locked, 1L)),
+    ),
   )
 }
 
@@ -238,10 +249,10 @@ test "negative table with upper locks exposes a global residual cut" {
       row_totals: Some([0L, 0L, -2L]),
       col_totals: Some([-2L, 0L, 0L]),
       locks: [
-        { row: 0, col: 1, value: 0L },
-        { row: 0, col: 2, value: 0L },
-        { row: 1, col: 1, value: 0L },
-        { row: 1, col: 2, value: 0L },
+        { row: 0, col: 1, value: 0L, },
+        { row: 0, col: 2, value: 0L, },
+        { row: 1, col: 1, value: 0L, },
+        { row: 1, col: 2, value: 0L, },
       ],
     },
   )
@@ -253,7 +264,9 @@ test "negative table with upper locks exposes a global residual cut" {
 
 ///|
 test "automatic rounding optimizes and locks the raw Int64 endpoints" {
-  let spec = @model.TableSpec::new([[-9223372036854775808L, 9223372036854775807L]])
+  let spec = @model.TableSpec::new([
+    [-9223372036854775808L, 9223372036854775807L],
+  ])
   let result = @solver.solve(spec).unwrap()
   assert_eq(result.values, [[-9223372036855L, 9223372036855L]])
   assert_eq(result.error, 448385L)
@@ -262,8 +275,8 @@ test "automatic rounding optimizes and locks the raw Int64 endpoints" {
     options: {
       ..spec.options,
       locks: [
-        { row: 0, col: 0, value: -9223372036855L },
-        { row: 0, col: 1, value: 9223372036855L },
+        { row: 0, col: 0, value: -9223372036855L, },
+        { row: 0, col: 1, value: 9223372036855L, },
       ],
     },
   }

@@ -78,7 +78,7 @@ fn solve_validated(
   } else {
     cols.total
   }
-  let gap = separation({ lo: total, hi: total }, allowed)
+  let gap = separation({ lo: total, hi: total, }, allowed)
   if gap > 0L {
     return Err(@model.Infeasible(@model.TotalConflict(total, allowed, gap)))
   }
@@ -105,7 +105,7 @@ fn solve_validated(
     g.add_edge(source, row_budget, extra_rows, 0L) |> ignore
   }
 
-  let cells : Array[(Int, Int, @flow.EdgeId)] = []
+  let cells : Array[(Int32, Int32, @flow.EdgeId)] = []
   for i, row in spec.values {
     for j, raw in row {
       let f = @model.fraction(raw)
@@ -190,7 +190,7 @@ fn fit_axis(
     // Each increment is at most the number of free cells on this axis.
     let lo = limited.lo - base[i]
     let hi = limited.hi - base[i]
-    increments.push({ lo, hi })
+    increments.push({ lo, hi, })
     min_extra += lo
     max_extra += hi
   }
@@ -198,12 +198,12 @@ fn fit_axis(
     lo: @model.checked_add(base_total, min_extra, "\{label} minimum total"),
     hi: @model.checked_add(base_total, max_extra, "\{label} maximum total"),
   }
-  Ok({ increments, total })
+  Ok({ increments, total, })
 }
 
 ///|
 fn intersect(a : @model.Interval, b : @model.Interval) -> @model.Interval {
-  { lo: a.lo.max(b.lo), hi: a.hi.min(b.hi) }
+  { lo: a.lo.max(b.lo), hi: a.hi.min(b.hi), }
 }
 
 ///|

@@ -1,4 +1,4 @@
 import {
-  "byhenryz/tabround/src/flow",
-  "byhenryz/tabround/src/model",
+  "byhenryz/tabround/flow",
+  "byhenryz/tabround/model",
 }
