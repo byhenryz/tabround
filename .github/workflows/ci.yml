@@ -4,39 +4,80 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
-  check-and-smoke:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
+  verify:
+    name: verify (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v6
-      - name: Install MoonBit
-        shell: bash
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install MoonBit toolchain (>= 1.0.0-rc3)
         run: |
           curl --fail --silent --show-error --location --retry 3 \
             https://cli.moonbitlang.com/install/unix.sh | bash
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
-      - name: Check and test all backends
-        shell: bash
+
+      - name: Verify MoonBit version >= 1.0.0-rc3
         run: |
           moon version --all
-          for target in native js wasm-gc; do
-            moon check --target "$target" --deny-warn
-            moon test --target "$target" --deny-warn
-          done
-      - name: Build Native CLI
-        run: moon build --target native --deny-warn
-      - name: Smoke-test the four CSV examples
-        shell: bash
+          python3 - <<'PY'
+          import re, subprocess
+          out = subprocess.check_output(["moonc", "-v"], text=True).strip()
+          m = re.search(r"v?(\d+)\.(\d+)\.(\d+)(?:-rc(\d+))?", out)
+          assert m, f"unexpected moonc version: {out}"
+          major, minor, patch = int(m.group(1)), int(m.group(2)), int(m.group(3))
+          rc = int(m.group(4)) if m.group(4) is not None else 9999
+          assert (major, minor, patch, rc) >= (1, 0, 0, 3), f"moonc too old: {out}"
+          print(f"Verified moonc version: {out}")
+          PY
+
+      - name: Format and interface check
         run: |
-          tabround=./_build/native/debug/build/src/cmd/main/main.exe
+          moon fmt
+          moon info
+          git diff --exit-code
+
+      - name: Check and test all targets (debug and release)
+        run: |
+          moon check --target all --deny-warn
+          moon test --target all --deny-warn
+          moon test --target all --release --deny-warn
+
+      - name: Build Native CLI (release)
+        run: moon build --target native --release --deny-warn
+
+      - name: Smoke-test CLI examples
+        run: |
+          tabround=./_build/native/release/build/cmd/main/main.exe
           smoke_dir=$(mktemp -d)
           trap 'rm -rf -- "$smoke_dir"' EXIT
+
+          "$tabround" --version | grep -F 'tabround 0.1.0'
 
           for example in conflict percent locked; do
             flags=()
@@ -60,10 +101,11 @@ jobs:
           test "$status" -eq 1
           test ! -e "$output"
           grep -F 'reachable_rows=[0, 1], reachable_cols=[0], deficit=1' "$smoke_dir/diagnostic"
-      - name: Compare exported CSV with the OR-Tools oracle
-        shell: bash
+
+      - name: Run OR-Tools CP-SAT differential oracle and CLI e2e suite
         run: |
           oracle_env="$RUNNER_TEMP/tabround-oracle"
           python3 -m venv "$oracle_env"
           "$oracle_env/bin/python" -m pip install -r scripts/requirements-oracle.txt
-          "$oracle_env/bin/python" scripts/oracle_ortools.py --skip-e2e
+          "$oracle_env/bin/python" scripts/oracle_ortools.py \
+            --bin ./_build/native/release/build/cmd/main/main.exe

@@ -3,20 +3,20 @@
 ## 1. 构建与测试命令
 
 ```bash
-moon check
-moon test
-moon build --target native
-moon test --target js
-moon test --target wasm-gc
-python3 scripts/oracle_ortools.py
+moon fmt && moon info
+moon check --target all --deny-warn
+moon test --target all --deny-warn
+moon test --target all --release --deny-warn
+moon build --target native --release --deny-warn
+python3 scripts/oracle_ortools.py --bin ./_build/native/release/build/cmd/main/main.exe
 ```
 
 ## 2. 架构与编码硬约束（反屎山）
 
-- 严格遵守 `TECH_DESIGN.md` 中的 **4 核心模块 + 1 薄 CLI** 划分：`model` / `flow` / `solver` / `io` / `cmd/main`，不要拆出额外抽象层。
+- 严格遵守 `TECH_DESIGN.md` 中的 **根门面 + 4 核心模块 + 1 薄 CLI** 划分：`src/`（根门面）/ `model` / `flow` / `solver` / `io` / `cmd/main`，不要拆出额外抽象层。
 - **核心化简不要改歪**：受控舍入通过 $y_{ij} = lo_{ij} + \delta_{ij}\ (\delta_{ij} \in \{0,1\})$ 规约为标准非负容量二分图最小费用最大流，禁止手写复杂难调的通用上下界循环流。
 - **全程整数算术**：`flow` 与 `solver` 内部严禁使用 `Double` 比较费用或残余容量；仅在输入解析和输出展示边界转换。
-- **零外部运行时依赖**：`moon.mod.json` 核心库禁止引入外部包（标准库 `moonbitlang/core` 除外），CLI 仅使用最小文件/参数读写。
+- **零外部运行时依赖**：`moon.mod` 核心库禁止引入外部包（标准库 `moonbitlang/core` 除外），CLI 仅使用最小文件/参数读写。
 - **先写测试再写实现**：每个里程碑优先补充 PRD 对应验收项（`R1..R6`）测试，拒绝刷无意义代码。
 
 ## 3. 双对话分权与三闸门交接规则

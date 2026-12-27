@@ -48,3 +48,9 @@
 | 开发与验证能力 | 23/25 | 提交、路线图和两轮独立审查可追踪。小表穷举、固定种子性质测试、三后端回归、真实 CLI 和 CP-SAT 构成多层验证，当前由命令行复跑。 |
 
 MIT 许可证与方法来源均已随仓库提供。[许可证](LICENSE) · [项目说明](PROPOSAL.md)
+
+## 12 月验收准备复核（2026-12-27，`moonc >= 1.0.0-rc3`）
+
+- **工具链升级**：全仓升级至 `moon 0.1.20261218` / `moonc v1.0.0-rc3+59b6157b9`，`moon.mod` 配置 `source = "src"`、`readme = "README.mbt.md"`、`keywords` 与 `byhenryz/tabround` 命名空间，新增 `.moonignore` 与全包 `pkg.generated.mbti`。
+- **根门面与文档测试**：新增 `src/tabround.mbt` 根门面包与 `README.mbt.md` 可执行 `mbt check` 示例，CLI 补充 `--version`/`-V`。
+- **四端全量验证**：`moon fmt && moon info` 干净，`moon check --target all --deny-warn`、`moon test --target all --deny-warn` 与 `moon test --target all --release --deny-warn` 全绿（`wasm`/`wasm-gc`/`js` 各 33/33，`native` 37/37），`moon build --target native --release --deny-warn` 与双平台 CI（`ubuntu-24.04` + `macos-latest`）配置完成。

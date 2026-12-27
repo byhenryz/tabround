@@ -16,6 +16,11 @@
 - **2026-12-03，验收复现**。对拍直接检查导出的 CSV，并用重算的整数误差对照 OR-Tools。Linux CI 工作流已配置固定版本的依赖和 30 组对拍。README 补齐构建、CSV 格式、CLI 样例、对拍环境与许可证入口。
 - **本机验证**。三个后端的 `moon check` 与 `moon test` 均通过 `--deny-warn`，测试分别为 Native 34/34、JS 30/30、Wasm-GC 30/30。Native 构建、README 四组样例、OR-Tools 30/30、CLI 11/11 及四种尺寸 benchmark 均通过。独立环境复跑了 CI 的对拍步骤，并验证了错误小数位、标签和锁定格会被拒绝。
 
+- **2026-12-27，12 月验收标准升级（`moonc >= 1.0.0-rc3` & `mooncakes.io`）**。
+  - 修复 `src/flow/flow.mbt` 在 `moonc v1.0.0-rc3` 下的 `pub_struct_all_private` 告警，`moon.mod` 启用 `source = "src"`、补齐 `keywords` 与 `readme = "README.mbt.md"`，新增 `.moonignore` 与全包 `pkg.generated.mbti`。
+  - 新增根门面 `src/tabround.mbt`、可执行文档 `README.mbt.md`（`README.md -> README.mbt.md`）与 CLI `--version`/`-V`，CI 升级至 `ubuntu-24.04` + `macos-latest` 双平台矩阵（断言 `moonc >= 1.0.0-rc3`、`moon fmt && moon info`、`--target all` debug/release 全绿与完整 OR-Tools 对拍）。
+  - 本机实测（`moonc v1.0.0-rc3+59b6157b9`）：`wasm` / `wasm-gc` / `js` 各 33/33、`native` 37/37（debug & release 均 0 警告），`moon package --list` 打包归档干净。
+
 ## 最终交付物及复现入口
 
 - 纯 MoonBit 库包（`moon check && moon test` 零外部依赖一键验证）
