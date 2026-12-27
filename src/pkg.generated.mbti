@@ -1,0 +1,46 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/tabround"
+
+import {
+  "byhenryz/tabround/io",
+  "byhenryz/tabround/model",
+}
+
+// Values
+pub fn default_options(decimals? : Int32, preserve_zero? : Bool, locks? : Array[@model.LockedCell], row_totals? : Array[Int64]?, col_totals? : Array[Int64]?) -> @model.RoundOptions
+
+pub fn format_csv(@io.CsvLabels?, Array[Array[Int64]], decimals? : Int32) -> String
+
+pub fn format_diag(@model.InfeasibleDiag, decimals? : Int32) -> String
+
+pub fn locked_cell(Int32, Int32, Int64) -> @model.LockedCell
+
+pub fn parse_input_csv(String, decimals? : Int32) -> Result[@io.CsvTable, @io.CsvError]
+
+pub fn parse_output_csv(String, decimals? : Int32) -> Result[@io.CsvTable, @io.OutputParseError]
+
+pub fn parse_raw(String, decimals? : Int32) -> Result[Int64, @model.InputError]
+
+pub fn parse_ticks(String, decimals? : Int32) -> Result[Int64, @model.InputError]
+
+pub fn round_csv(String, options? : @model.RoundOptions) -> Result[(String, @model.RoundResult), String]
+
+pub fn solve(@model.TableSpec) -> Result[@model.RoundResult, @model.TabRoundError]
+
+pub fn table_spec(Array[Array[Int64]], options? : @model.RoundOptions) -> @model.TableSpec
+
+pub fn verify(@model.TableSpec, @model.RoundResult) -> Result[Unit, @model.VerifyError]
+
+pub fn verify_csv(String, String, options? : @model.RoundOptions) -> Result[@model.RoundResult, String]
+
+pub fn verify_values(@model.TableSpec, Array[Array[Int64]]) -> Result[@model.RoundResult, @model.VerifyError]
+
+pub fn version() -> String
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

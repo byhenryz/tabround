@@ -1,0 +1,27 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/tabround/flow"
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct EdgeId {
+  from : Int32
+  index : Int32
+}
+
+pub struct FlowResult {
+  sent : Int64
+  reachable : Array[Bool]
+}
+
+type Graph
+pub fn Graph::add_edge(Self, Int32, Int32, Int64, Int64) -> EdgeId
+pub fn Graph::new(Int32) -> Self
+pub fn Graph::send(Self, Int32, Int32, Int64) -> FlowResult
+pub fn Graph::used(Self, EdgeId) -> Int64
+
+// Type aliases
+
+// Traits

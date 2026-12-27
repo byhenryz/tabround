@@ -1,0 +1,51 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/tabround/io"
+
+import {
+  "byhenryz/tabround/model",
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn check_labels(CsvLabels?, CsvLabels?) -> Result[Unit, String]
+
+pub fn format_csv(CsvLabels?, Array[Array[Int64]], Int32) -> String
+
+pub fn format_diag(@model.InfeasibleDiag, Int32) -> String
+
+pub fn format_raw(Int64, Int32) -> String
+
+pub fn format_ticks(Int64, Int32) -> String
+
+pub fn parse_input_csv(String, Int32) -> Result[CsvTable, CsvError]
+
+pub fn parse_output_csv(String, Int32) -> Result[CsvTable, OutputParseError]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror CsvError {
+  CsvError(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct CsvLabels {
+  rows : Array[String]
+  cols : Array[String]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct CsvTable {
+  labels : CsvLabels?
+  values : Array[Array[Int64]]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum OutputParseError {
+  MalformedCsv(String)
+  OffGrid(String)
+}
+
+// Type aliases
+
+// Traits

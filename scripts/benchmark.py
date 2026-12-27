@@ -17,11 +17,23 @@ from time import perf_counter_ns
 
 
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_BIN = ROOT / "_build/native/debug/build/src/cmd/main/main.exe"
 SIZES = (10, 20, 30, 50)
 SEED = 20261130
 OPTIONS = ("--decimals", "2")
 RAW_UNITS_PER_MILLI = 100_000  # 0.001 / (0.01 / 1_000_000)
+
+
+def resolve_default_bin() -> Path:
+    for rel in (
+        "_build/native/release/build/cmd/main/main.exe",
+        "_build/native/debug/build/cmd/main/main.exe",
+        "_build/native/release/build/src/cmd/main/main.exe",
+        "_build/native/debug/build/src/cmd/main/main.exe",
+    ):
+        cand = ROOT / rel
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return cand
+    return ROOT / "_build/native/release/build/cmd/main/main.exe"
 
 
 def write_table(path: Path, size: int, rng: random.Random) -> list[list[int]]:
@@ -89,14 +101,14 @@ def bench_table(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--bin", type=Path, default=DEFAULT_BIN, help="Path to the Native executable")
+    parser.add_argument("--bin", type=Path, default=None, help="Path to the Native executable")
     parser.add_argument("--repeats", type=int, default=7, help="Measured runs per size (default: 7)")
     args = parser.parse_args()
     if args.repeats < 1:
         parser.error("--repeats must be at least 1")
-    binary = args.bin.resolve()
+    binary = (args.bin if args.bin is not None else resolve_default_bin()).resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
-        parser.error(f"No executable at {binary}. Run moon build --target native first.")
+        parser.error(f"No executable at {binary}. Run moon build --target native --release first.")
 
     print(f"{platform.system()} {platform.machine()}, seed {SEED}, "
           f"1 warm-up + {args.repeats} measured runs per table.")

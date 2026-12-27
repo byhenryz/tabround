@@ -1,0 +1,15 @@
+.DS_Store
+_build/
+target/
+target
+.mooncakes/
+.moonagent/
+__pycache__/
+*.pyc
+scripts/
+AGENTS.md
+PRD.md
+PROPOSAL.md
+REVIEW.md
+ROADMAP.md
+TECH_DESIGN.md

@@ -1,0 +1,109 @@
+// Generated file, DON'T EDIT IT
+package "byhenryz/tabround/model"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub const SUB_SCALE : Int64 = 1_000_000
+
+pub fn ceil_tick(Int64) -> Int64
+
+pub fn checked_add(Int64, Int64, String) -> Int64 raise InputError
+
+pub fn checked_sub(Int64, Int64, String) -> Int64 raise InputError
+
+pub fn floor_tick(Int64) -> Int64
+
+pub fn fraction(Int64) -> Int64
+
+pub fn parse_raw(String, Int32) -> Result[Int64, InputError]
+
+pub fn parse_ticks(String, Int32) -> Result[Int64, InputError]
+
+pub fn validate_spec(TableSpec) -> Result[Constraints, InputError]
+
+pub fn verify(TableSpec, RoundResult) -> Result[Unit, VerifyError]
+
+pub fn verify_values(TableSpec, Array[Array[Int64]]) -> Result[RoundResult, VerifyError]
+
+// Errors
+#derive(Eq, @debug.Debug)
+pub suberror InputError {
+  InputError(String)
+}
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) enum Axis {
+  Row
+  Column
+}
+
+pub struct Constraints {
+  rows : Array[Interval]
+  cols : Array[Interval]
+  total : Int64
+  locks : Array[Array[Int64?]]
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum InfeasibleDiag {
+  LocalConflict(Axis, Int32, Interval, Interval, Int64)
+  TotalConflict(Int64, Interval, Int64)
+  MinCut(Array[Int32], Array[Int32], Int64)
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Interval {
+  lo : Int64
+  hi : Int64
+}
+
+pub(all) struct LockedCell {
+  row : Int32
+  col : Int32
+  value : Int64
+}
+
+pub(all) struct RoundOptions {
+  decimals : Int32
+  preserve_zero : Bool
+  locks : Array[LockedCell]
+  row_totals : Array[Int64]?
+  col_totals : Array[Int64]?
+}
+pub fn RoundOptions::default() -> Self
+pub impl Default for RoundOptions
+
+#derive(Eq, @debug.Debug)
+pub(all) struct RoundResult {
+  values : Array[Array[Int64]]
+  row_totals : Array[Int64]
+  col_totals : Array[Int64]
+  total : Int64
+  error : Int64
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum TabRoundError {
+  InvalidInput(String)
+  Infeasible(InfeasibleDiag)
+}
+
+pub(all) struct TableSpec {
+  values : Array[Array[Int64]]
+  options : RoundOptions
+}
+pub fn TableSpec::new(Array[Array[Int64]], options? : RoundOptions) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum VerifyError {
+  InvalidSpec(String)
+  InvalidResult(String)
+}
+
+// Type aliases
+
+// Traits

@@ -19,8 +19,20 @@ from ortools.sat.python import cp_model
 
 SUB_SCALE = 1_000_000
 ROOT_DIR = Path(__file__).resolve().parent.parent
-DEFAULT_BIN = ROOT_DIR / "_build/native/debug/build/src/cmd/main/main.exe"
 RAW_ERROR_RE = re.compile(r"raw_error=(\d+)")
+
+
+def resolve_default_bin() -> Path:
+    for rel in (
+        "_build/native/release/build/cmd/main/main.exe",
+        "_build/native/debug/build/cmd/main/main.exe",
+        "_build/native/release/build/src/cmd/main/main.exe",
+        "_build/native/debug/build/src/cmd/main/main.exe",
+    ):
+        cand = ROOT_DIR / rel
+        if cand.is_file() and os.access(cand, os.X_OK):
+            return cand
+    return ROOT_DIR / "_build/native/release/build/cmd/main/main.exe"
 
 
 @dataclass
@@ -517,15 +529,15 @@ def run_cli_e2e_checks(binary: Path) -> None:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="OR-Tools differential oracle for tabround.")
-    parser.add_argument("--bin", type=Path, default=DEFAULT_BIN, help="Path to tabround native binary")
+    parser.add_argument("--bin", type=Path, default=None, help="Path to tabround native binary")
     parser.add_argument("--seed", type=int, default=20261130, help="Fixed RNG seed")
     parser.add_argument("--skip-e2e", action="store_true", help="Skip CLI example/error suite")
     args = parser.parse_args()
 
-    binary: Path = args.bin.resolve()
+    binary: Path = (args.bin if args.bin is not None else resolve_default_bin()).resolve()
     if not binary.is_file() or not os.access(binary, os.X_OK):
         print(
-            f"error: native binary not found or not executable at {binary}. Run `moon build --target native` first.",
+            f"error: native binary not found or not executable at {binary}. Run `moon build --target native --release` first.",
             file=sys.stderr,
         )
         return 2
