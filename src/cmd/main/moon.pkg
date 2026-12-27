@@ -2,9 +2,9 @@ import {
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/ref",
-  "byhenryz/tabround/io",
-  "byhenryz/tabround/model",
-  "byhenryz/tabround/solver",
+  "z2823253773-p/tabround/io",
+  "z2823253773-p/tabround/model",
+  "z2823253773-p/tabround/solver",
 }
 
 supported_targets = "native"

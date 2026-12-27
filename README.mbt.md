@@ -2,7 +2,7 @@
 
 **tabround** 是一个纯 MoonBit 实现的**二维表格受控舍入（Controlled Rounding）**库与 Native CLI。它在逐格取相邻网格值的同时严格满足行列合计与锁定约束，通过非负容量整数最小费用最大流精确最小化非锁定格的 $L_1$ 舍入误差，并附带独立核验与残量最小割无解诊断。
 
-- **Package Registry**: [byhenryz/tabround on mooncakes.io](https://mooncakes.io/docs/byhenryz/tabround)
+- **Package Registry**: [z2823253773-p/tabround on mooncakes.io](https://mooncakes.io/docs/z2823253773-p/tabround)
 - **GitHub Repository**: [https://github.com/byhenryz/tabround](https://github.com/byhenryz/tabround)
 - **Toolchain**: MoonBit `moonc >= 1.0.0-rc3` · 零外部 Mooncakes 依赖（仅依赖 `moonbitlang/core`）· `MIT`
 
@@ -13,10 +13,10 @@
 ### 作为 MoonBit 库引入
 
 ```bash
-moon add byhenryz/tabround
+moon add z2823253773-p/tabround
 ```
 
-在 `moon.pkg` 中引入根门面包 `"byhenryz/tabround"`（或按需直接引入子包 `model` / `flow` / `solver` / `io`）。
+在 `moon.pkg` 中引入根门面包 `"z2823253773-p/tabround"`（或按需直接引入子包 `model` / `flow` / `solver` / `io`）。
 
 ### 从源码构建 Native CLI
 
@@ -121,7 +121,7 @@ example_dir=$(mktemp -d)
 
 | 包路径 | 职责 | 目标后端 |
 | :--- | :--- | :--- |
-| `src/`（根门面 `byhenryz/tabround`） | 面向 `moon add` 用户的统一高层 API、端到端 CSV 辅助函数与可执行文档示例 | Wasm / Wasm-GC / JS / Native |
+| `src/`（根门面 `z2823253773-p/tabround`） | 面向 `moon add` 用户的统一高层 API、端到端 CSV 辅助函数与可执行文档示例 | Wasm / Wasm-GC / JS / Native |
 | `src/model` | 定点数缩放、问题与结果类型、输入校验与独立零信任核验器 | Wasm / Wasm-GC / JS / Native |
 | `src/flow` | 非负容量整数最小费用最大流与最终残量图可达集提取 | Wasm / Wasm-GC / JS / Native |
 | `src/solver` | 单位容量进位网络构造、自动边际预算节点与三类无解诊断 | Wasm / Wasm-GC / JS / Native |

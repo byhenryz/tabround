@@ -1,5 +1,5 @@
 // Generated file, DON'T EDIT IT
-package "byhenryz/tabround/cmd/main"
+package "z2823253773-p/tabround/cmd/main"
 
 import {
   "moonbitlang/core/debug",

@@ -1,5 +1,5 @@
 import {
-  "byhenryz/tabround/io",
-  "byhenryz/tabround/model",
-  "byhenryz/tabround/solver",
+  "z2823253773-p/tabround/io",
+  "z2823253773-p/tabround/model",
+  "z2823253773-p/tabround/solver",
 }

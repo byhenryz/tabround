@@ -1,9 +1,9 @@
 // Generated file, DON'T EDIT IT
-package "byhenryz/tabround"
+package "z2823253773-p/tabround"
 
 import {
-  "byhenryz/tabround/io",
-  "byhenryz/tabround/model",
+  "z2823253773-p/tabround/io",
+  "z2823253773-p/tabround/model",
 }
 
 // Values
