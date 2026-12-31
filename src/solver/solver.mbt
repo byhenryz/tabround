@@ -5,6 +5,9 @@ priv struct AxisLimits {
 }
 
 ///|
+/// Solve the two-dimensional controlled rounding problem `spec` via integer
+/// minimum-cost maximum flow, returning either an independently verified
+/// optimal `RoundResult` or a structured `TabRoundError` diagnostic.
 pub fn solve(
   spec : @model.TableSpec,
 ) -> Result[@model.RoundResult, @model.TabRoundError] {

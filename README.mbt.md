@@ -1,5 +1,7 @@
 # tabround
 
+[![CI](https://github.com/byhenryz/tabround/actions/workflows/ci.yml/badge.svg)](https://github.com/byhenryz/tabround/actions/workflows/ci.yml)
+
 **tabround** 是一个纯 MoonBit 实现的**二维表格受控舍入（Controlled Rounding）**库与 Native CLI。它在逐格取相邻网格值的同时严格满足行列合计与锁定约束，通过非负容量整数最小费用最大流精确最小化非锁定格的 $L_1$ 舍入误差，并附带独立核验与残量最小割无解诊断。
 
 - **Package Registry**: [z2823253773-p/tabround on mooncakes.io](https://mooncakes.io/docs/z2823253773-p/tabround)

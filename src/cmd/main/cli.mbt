@@ -1,5 +1,5 @@
 ///|
-enum Command {
+priv enum Command {
   Help
   Version
   Round(String, String?, @model.RoundOptions)
@@ -7,9 +7,7 @@ enum Command {
 }
 
 ///|
-#derive(Eq, Debug)
-#warnings("-deprecated_syntax")
-struct CommandOutcome {
+priv struct CommandOutcome {
   exit_code : Int32
   stdout_text : String?
   stderr_text : String
@@ -32,7 +30,7 @@ const USAGE : String =
   #|
 
 ///|
-const VERSION_TEXT : String = "tabround 0.1.0\n"
+const VERSION_TEXT : String = "tabround 0.1.1\n"
 
 ///|
 fn split_commas(text : String) -> Array[String] {

@@ -1,4 +1,5 @@
 ///|
+/// Constraint pinning cell `(row, col)` to an adjacent grid tick `value`.
 pub(all) struct LockedCell {
   row : Int32
   col : Int32
@@ -6,6 +7,8 @@ pub(all) struct LockedCell {
 }
 
 ///|
+/// Configuration for controlled rounding (decimal places, zero preservation,
+/// locked cells, and optional paired explicit row/column totals).
 pub(all) struct RoundOptions {
   decimals : Int32
   preserve_zero : Bool
@@ -29,12 +32,14 @@ pub impl Default for RoundOptions with fn default() {
 }
 
 ///|
+/// Complete controlled-rounding problem specification with raw matrix and options.
 pub(all) struct TableSpec {
   values : Array[Array[Int64]]
   options : RoundOptions
 }
 
 ///|
+/// Construct a `TableSpec` from raw fixed-point values and rounding options.
 pub fn TableSpec::new(
   values : Array[Array[Int64]],
   options~ : RoundOptions = RoundOptions::default(),
@@ -43,8 +48,8 @@ pub fn TableSpec::new(
 }
 
 ///|
+/// Verified controlled-rounding solution in output ticks with exact raw-unit L1 error.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) struct RoundResult {
   values : Array[Array[Int64]]
   row_totals : Array[Int64]
@@ -55,24 +60,24 @@ pub(all) struct RoundResult {
 }
 
 ///|
+/// Closed integer interval `[lo, hi]` in output ticks.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) struct Interval {
   lo : Int64
   hi : Int64
 }
 
 ///|
+/// Table axis (`Row` or `Column`) used in infeasibility diagnostics.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) enum Axis {
   Row
   Column
 }
 
 ///|
+/// Structured explanation of why a controlled-rounding problem is infeasible.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) enum InfeasibleDiag {
   LocalConflict(Axis, Int32, Interval, Interval, Int64)
   TotalConflict(Int64, Interval, Int64)
@@ -80,22 +85,23 @@ pub(all) enum InfeasibleDiag {
 }
 
 ///|
+/// Error returned by `solve` for either malformed input or infeasible constraints.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) enum TabRoundError {
   InvalidInput(String)
   Infeasible(InfeasibleDiag)
 }
 
 ///|
+/// Error returned by `verify` / `verify_values` when spec or candidate output fails.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) enum VerifyError {
   InvalidSpec(String)
   InvalidResult(String)
 }
 
 ///|
+/// Validated row/column margin intervals, target grand total, and lock grid.
 pub struct Constraints {
   rows : Array[Interval]
   cols : Array[Interval]
@@ -104,6 +110,7 @@ pub struct Constraints {
 }
 
 ///|
+/// Validate `spec` and derive row/column margin intervals, grand total, and lock grid.
 #warnings("-result_error_return")
 pub fn validate_spec(spec : TableSpec) -> Result[Constraints, InputError] {
   Ok(validate(spec)) catch {
@@ -201,6 +208,8 @@ fn adjacent(raw : Int64) -> Interval {
 }
 
 ///|
+/// Independently verify a rounded matrix `values` (in output ticks) against `spec`
+/// and recompute all row/column totals, grand total, and exact raw-unit L1 error.
 pub fn verify_values(
   spec : TableSpec,
   values : Array[Array[Int64]],
@@ -215,6 +224,8 @@ pub fn verify_values(
 }
 
 ///|
+/// Independently verify that `result` satisfies `spec` and that all summary fields
+/// match recomputed values.
 pub fn verify(
   spec : TableSpec,
   result : RoundResult,

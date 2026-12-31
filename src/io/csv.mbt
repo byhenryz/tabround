@@ -1,29 +1,30 @@
 ///|
+/// Optional row and column header labels for a CSV table.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) struct CsvLabels {
   rows : Array[String]
   cols : Array[String]
 }
 
 ///|
+/// Parsed CSV table holding optional axis labels and scaled integer cells.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) struct CsvTable {
   labels : CsvLabels?
   values : Array[Array[Int64]]
 }
 
 ///|
+/// Error raised when parsing an input CSV table fails.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub suberror CsvError {
   CsvError(String)
 }
 
 ///|
+/// Error returned when parsing a candidate output CSV distinguishes syntax errors
+/// from syntactically valid decimals that lie off the target output grid.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub(all) enum OutputParseError {
   MalformedCsv(String)
   OffGrid(String)

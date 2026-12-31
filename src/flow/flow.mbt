@@ -7,23 +7,28 @@ priv struct Edge {
 }
 
 ///|
+/// Handle referencing a forward edge in a flow `Graph`.
 pub struct EdgeId {
   from : Int32
   index : Int32
 }
 
 ///|
+/// Outcome of sending minimum-cost flow, including total flow sent and the
+/// source-reachable node mask in the final residual network.
 pub struct FlowResult {
   sent : Int64
   reachable : Array[Bool]
 }
 
 ///|
+/// Residual flow network with non-negative `Int64` capacities and bounded edge costs.
 struct Graph {
   adj : Array[Array[Edge]]
 }
 
 ///|
+/// Construct an empty flow graph with `nodes` vertices indexed `0..<nodes`.
 pub fn Graph::new(nodes : Int32) -> Graph {
   { adj: Array::makei(nodes, _ => []), }
 }
@@ -49,6 +54,7 @@ pub fn Graph::add_edge(
 }
 
 ///|
+/// Return the amount of flow currently routed along forward edge `id`.
 pub fn Graph::used(self : Graph, id : EdgeId) -> Int64 {
   let edge = self.adj[id.from][id.index]
   self.adj[edge.to][edge.reverse].capacity

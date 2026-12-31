@@ -1,19 +1,11 @@
 // Generated file, DON'T EDIT IT
 package "z2823253773-p/tabround/cmd/main"
 
-import {
-  "moonbitlang/core/debug",
-}
-
 // Values
 
 // Errors
 
 // Types and methods
-type Command
-
-#derive(Eq, @debug.Debug)
-type CommandOutcome
 
 // Type aliases
 

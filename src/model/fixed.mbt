@@ -1,15 +1,16 @@
 ///|
-// One output tick contains this many raw units.
+/// Number of raw fixed-point sub-units per single output grid tick (`1_000_000`).
 pub const SUB_SCALE : Int64 = 1_000_000
 
 ///|
+/// Error raised when parsing or validating fixed-point table inputs.
 #derive(Eq, Debug)
-#warnings("-deprecated_syntax")
 pub suberror InputError {
   InputError(String)
 }
 
 ///|
+/// Checked `Int64` addition returning `InputError` on overflow.
 pub fn checked_add(
   a : Int64,
   b : Int64,
@@ -23,6 +24,7 @@ pub fn checked_add(
 }
 
 ///|
+/// Checked `Int64` subtraction returning `InputError` on overflow.
 pub fn checked_sub(
   a : Int64,
   b : Int64,
@@ -36,6 +38,7 @@ pub fn checked_sub(
 }
 
 ///|
+/// Mathematical floor of `raw` to output grid ticks (`floor(raw / SUB_SCALE)`).
 pub fn floor_tick(raw : Int64) -> Int64 {
   let truncated = raw / SUB_SCALE
   if raw % SUB_SCALE < 0L {
@@ -46,6 +49,7 @@ pub fn floor_tick(raw : Int64) -> Int64 {
 }
 
 ///|
+/// Non-negative fractional remainder in `[0, SUB_SCALE)` above `floor_tick(raw)`.
 pub fn fraction(raw : Int64) -> Int64 {
   let remainder = raw % SUB_SCALE
   if remainder < 0L {
@@ -56,6 +60,7 @@ pub fn fraction(raw : Int64) -> Int64 {
 }
 
 ///|
+/// Mathematical ceiling of `raw` to output grid ticks (`ceil(raw / SUB_SCALE)`).
 pub fn ceil_tick(raw : Int64) -> Int64 {
   let truncated = raw / SUB_SCALE
   if raw % SUB_SCALE > 0L {
